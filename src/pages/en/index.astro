@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { PERSON_ID, jobTitle, personSameAs, pragmaCodeOrganization } from '../../data/person';
 import Maschinenraum from '../../components/Maschinenraum.astro';
 import Kundenstimmen from '../../components/Kundenstimmen.astro';
+import PragmaCodeChannels from '../../components/PragmaCodeChannels.astro';
 import CareerChapters, { type CareerChapter } from '../../components/CareerChapters.astro';
 import { werdegangCommits, jsonForScript } from '../../data/werdegang-git';
 
@@ -289,6 +290,7 @@ const personSchema = {
 						<a class="btn-ghost" href="#contact">Request a project</a>
 						<a class="btn-ghost" href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">LinkedIn ↗</a>
 					</div>
+					<PragmaCodeChannels lang="en" placement="contact" />
 				</div>
 
 				<!-- Interactive Terminal card -->
@@ -537,6 +539,7 @@ const personSchema = {
 				<a href="https://www.provenexpert.com/pragma-code-llc/" target="_blank" rel="noopener noreferrer">ProvenExpert</a>
 				<a href="https://www.behance.net/alexander-ohl" target="_blank" rel="noopener noreferrer">Behance</a>
 			</nav>
+			<PragmaCodeChannels lang="en" placement="footer" />
 		</div>
 		<div class="pc-container ft-inner">
 			<div class="ft-brand pc-mono">© {new Date().getFullYear()} Alexander Ohl · alexander-ohl.com</div>
@@ -553,6 +556,7 @@ const personSchema = {
 	</footer>
 
 	<script>
+		import { pragmaCodeChannels } from '../../data/person';
 		import { readCommits, gitLog, findCommit, gitShow, stackJson } from '../../scripts/terminal-git';
 
 		// Terminal-Typing with authentic character-by-character timing and interactive CLI
@@ -631,7 +635,8 @@ Overview: https://www.pragma-code.de/en/packages-pricing`,
 			contact: `📬 Get in touch:
 • Email: info@pragma-code.de
 • Project inquiry: https://www.pragma-code.de/projektanfrage
-• LinkedIn: https://www.linkedin.com/in/alexander-ohl/`,
+• LinkedIn: https://www.linkedin.com/in/alexander-ohl/
+• Pragma Code: Instagram https://www.instagram.com/pragmacode.de/ · YouTube https://www.youtube.com/@Pragma-Code`,
 
 			sudo: `zsh: permission denied: Nice try! You already have full developer access to explore the site.
 Tip: sudo hire alexander`,
@@ -658,10 +663,13 @@ ${initialLines[2].out}`,
 
 		function formatOutputHtml(text: string) {
 			const escaped = escapeHtml(text);
-			return escaped.replace(
-				/(https?:\/\/[^\s]+)/g,
-				'<a href="$1" target="_blank" rel="noopener" style="color:var(--pc-yellow);text-decoration:underline;">$1</a>'
-			);
+			return escaped.replace(/https?:\/\/[^\s]+/g, (url) => {
+				const channel = pragmaCodeChannels.find(channel => channel.url === url);
+				const attributes = channel
+					? `rel="noopener noreferrer" aria-label="Pragma Code · ${channel.name}" title="Pragma Code · ${channel.name}"`
+					: 'rel="noopener"';
+				return `<a href="${url}" target="_blank" ${attributes} style="color:var(--pc-yellow);text-decoration:underline;">${url}</a>`;
+			});
 		}
 
 		// New entry with prompt line; finish any ongoing typing output first

@@ -2,6 +2,8 @@
 // Fokus 1: Alexander Ohl als Person, Werdegang, Skills, Referenzen & Expertise.
 // Fokus 2: Pragma-Code als Gründer-Agentur mit Dienstleistungen, Paketen & Preisen.
 
+import { pragmaCodeChannels } from '../data/person';
+
 // ── Preise ──────────────────────────────────────────────────────────────────
 // Kommen zur Laufzeit von pragma-code.de: /chatbot-prices.json wird dort aus
 // derselben Quelle gebaut wie die Seite /pakete-preise (src/data/pricing.ts im
@@ -30,6 +32,26 @@ const PRICES_UNAVAILABLE = {
   de: 'Die aktuellen Preise finden Sie auf <a href="https://www.pragma-code.de/pakete-preise" target="_blank" rel="noopener">pragma-code.de/pakete-preise</a>.',
   en: 'You can find the current prices at <a href="https://www.pragma-code.de/en/packages-pricing" target="_blank" rel="noopener">pragma-code.de/en/packages-pricing</a>.'
 };
+
+const socialLinks = pragmaCodeChannels.map(({ name, url, display }) =>
+  `• <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name} · ${display}" title="${name} · ${display}">${name} · ${display}</a>`
+).join('<br/>');
+const personalLinkedIn = '<a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn · Alexander Ohl" title="LinkedIn · Alexander Ohl">LinkedIn</a>';
+const socialMediaTopic = {
+  id: 'social-media',
+  keywords: [
+    'social media', 'socials', 'soziale netzwerke', 'sozialen netzwerken',
+    'kanal', 'kanaele', 'kanaelen', 'channels', 'folgen', 'follow',
+    'instagram', 'youtube', 'tiktok', 'threads', 'facebook'
+  ],
+  de: `<b>Alexander persönlich:</b> ${personalLinkedIn}<br/><br/><b>Pragma Code (Firma):</b><br/>${socialLinks}`,
+  en: `<b>Alexander personally:</b> ${personalLinkedIn}<br/><br/><b>Pragma Code (company):</b><br/>${socialLinks}`
+};
+
+const socialContextKeywords = new Set([
+  'alexander', 'ohl', 'profil', 'ueber alexander', 'about alexander',
+  'pragma code', 'pragma', 'agentur', 'firma', 'unternehmen', 'agency', 'wo'
+]);
 
 // ── Q&A Topics (Personal Branding Focus 1 + Pragma-Code Focus 2) ──────────────
 const topics = [
@@ -257,14 +279,16 @@ Sie möchten über ein Projekt, eine Automatisierung oder eine Zusammenarbeit sp
 • <b>Calendly:</b> <a href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">Kostenloses Erstgespräch${P ? ` (${P.firstCallMinutes} Min.)` : ''} buchen</a><br/>
 • <b>Formular:</b> Nutzen Sie das <a href="#kontakt">Kontaktformular</a> unten auf dieser Seite<br/>
 • <b>E-Mail:</b> <a href="mailto:info@pragma-code.de">info@pragma-code.de</a><br/>
-• <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">Alexander Ohl auf LinkedIn</a><br/><br/>
+• <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">Alexander Ohl auf LinkedIn</a><br/>
+• <a href="#pragma-code-social">Pragma Code folgen</a><br/><br/>
 🔗 <a href="#kontakt">Zum Kontaktformular springen</a>`,
     en: (P) => `📅 <b>Contact & Consultation with Alexander Ohl:</b><br/><br/>
 Would you like to discuss a project, automation, or potential collaboration?<br/><br/>
 • <b>Calendly:</b> <a href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">Book a free discovery call${P ? ` (${P.firstCallMinutes} min)` : ''}</a><br/>
 • <b>Form:</b> Use the <a href="#contact">contact form</a> at the bottom of this page<br/>
 • <b>Email:</b> <a href="mailto:info@pragma-code.de">info@pragma-code.de</a><br/>
-• <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">Alexander Ohl on LinkedIn</a><br/><br/>
+• <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">Alexander Ohl on LinkedIn</a><br/>
+• <a href="#pragma-code-social">Follow Pragma Code</a><br/><br/>
 🔗 <a href="#contact">Jump to contact form</a>`
   },
   {
@@ -337,24 +361,35 @@ function findBestResponse(userInput, lang) {
   const words = cleaned.split(/\s+/);
   let best = null;
   let maxMatches = 0;
+  let bestIsSocialContext = false;
 
   for (const topic of topics) {
     let matches = 0;
+    let onlySocialContext = true;
     for (const keyword of topic.keywords) {
       const cleanedKeyword = cleanInput(keyword);
-      if (cleanedKeyword.length <= 4 && !cleanedKeyword.includes(' ')) {
-        if (words.includes(cleanedKeyword)) matches++;
-      } else {
-        if (cleaned.includes(cleanedKeyword)) matches++;
+      const matched = cleanedKeyword.length <= 4 && !cleanedKeyword.includes(' ')
+        ? words.includes(cleanedKeyword)
+        : cleaned.includes(cleanedKeyword);
+      if (matched) {
+        matches++;
+        onlySocialContext &&= socialContextKeywords.has(cleanedKeyword);
       }
     }
     if (matches > maxMatches) {
       maxMatches = matches;
       best = topic;
+      bestIsSocialContext = onlySocialContext;
     }
   }
 
-  return maxMatches > 0 ? best : null;
+  // Namen und „wo“ liefern bei Fragen nach Kanälen nur den Kontext.
+  if ((!best || bestIsSocialContext) && socialMediaTopic.keywords.some(keyword =>
+    ` ${cleaned} `.includes(` ${keyword} `)
+  )) {
+    return socialMediaTopic;
+  }
+  return best;
 }
 
 // Topic-Texte sind entweder Strings oder Funktionen (P) => String. P kann null

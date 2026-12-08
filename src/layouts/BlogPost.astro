@@ -2,7 +2,7 @@
 import Layout from './Layout.astro';
 import '../styles/blog.css';
 import { bySlug, formatDate, type Post } from '../data/posts';
-import { PERSON_ID, jobTitle, personSameAs } from '../data/person';
+import { PERSON_ID, jobTitle, personSameAs, pragmaCodeSameAs } from '../data/person';
 
 export interface FaqItem { q: string; a: string }
 export interface GlossaryItem { term: string; def: string }
@@ -38,6 +38,7 @@ const publisher = {
 	'@id': 'https://www.pragma-code.de/#organization',
 	name: 'Pragma-Code',
 	url: 'https://www.pragma-code.de/',
+	sameAs: pragmaCodeSameAs,
 	areaServed: ['DE', 'AT', 'CH']
 };
 

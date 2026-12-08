@@ -36,6 +36,17 @@ export const personSameAs = [
 	'https://taplink.cc/alexander.ohl'
 ];
 
+export const pragmaCodeChannels = [
+	{ name: 'LinkedIn', url: 'https://www.linkedin.com/company/pragma-code/', display: 'linkedin.com/company/pragma-code' },
+	{ name: 'Instagram', url: 'https://www.instagram.com/pragmacode.de/', display: '@pragmacode.de' },
+	{ name: 'Facebook', url: 'https://www.facebook.com/798084293721223', display: 'Pragma Code LLC' },
+	{ name: 'TikTok', url: 'https://www.tiktok.com/@pragma_code', display: '@pragma_code' },
+	{ name: 'Threads', url: 'https://www.threads.com/@pragmacode.de', display: '@pragmacode.de' },
+	{ name: 'YouTube', url: 'https://www.youtube.com/@Pragma-Code', display: '@Pragma-Code' }
+] as const;
+
+export const pragmaCodeSameAs = pragmaCodeChannels.map(({ url }) => url);
+
 // Verweis auf die Organization, die pragma-code.de unter derselben @id
 // vollständig beschreibt (Adresse, Logo, Gründer).
 export const pragmaCodeOrganization = {
@@ -43,5 +54,6 @@ export const pragmaCodeOrganization = {
 	'@id': ORGANIZATION_ID,
 	name: 'Pragma-Code',
 	legalName: 'Pragma Code LLC',
-	url: 'https://www.pragma-code.de'
+	url: 'https://www.pragma-code.de',
+	sameAs: pragmaCodeSameAs
 };

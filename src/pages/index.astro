@@ -4,6 +4,7 @@ import { posts } from '../data/posts';
 import { PERSON_ID, jobTitle, personSameAs, pragmaCodeOrganization } from '../data/person';
 import Maschinenraum from '../components/Maschinenraum.astro';
 import Kundenstimmen from '../components/Kundenstimmen.astro';
+import PragmaCodeChannels from '../components/PragmaCodeChannels.astro';
 import CareerChapters, { type CareerChapter } from '../components/CareerChapters.astro';
 import { werdegangCommits, jsonForScript } from '../data/werdegang-git';
 
@@ -293,6 +294,7 @@ const personSchema = {
 						<a class="btn-ghost" href="#kontakt">Projekt anfragen</a>
 						<a class="btn-ghost" href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">LinkedIn ↗</a>
 					</div>
+					<PragmaCodeChannels lang="de" placement="contact" />
 				</div>
 
 				<!-- Interactive Terminal card -->
@@ -557,6 +559,7 @@ const personSchema = {
 				<a href="https://www.provenexpert.com/pragma-code-llc/" target="_blank" rel="noopener noreferrer">ProvenExpert</a>
 				<a href="https://www.behance.net/alexander-ohl" target="_blank" rel="noopener noreferrer">Behance</a>
 			</nav>
+			<PragmaCodeChannels lang="de" placement="footer" />
 		</div>
 		<div class="pc-container ft-inner">
 			<div class="ft-brand pc-mono">© {new Date().getFullYear()} Alexander Ohl · alexander-ohl.com</div>
@@ -572,6 +575,7 @@ const personSchema = {
 	</footer>
 
 	<script>
+		import { pragmaCodeChannels } from '../data/person';
 		import { readCommits, gitLog, findCommit, gitShow, stackJson } from '../scripts/terminal-git';
 
 		// Terminal-Typing im Hero mit exaktem Typewriter-Rhythmus und interaktiver CLI
@@ -650,7 +654,8 @@ const personSchema = {
 			contact: `📬 Kontakt aufnehmen:
 • E-Mail: info@pragma-code.de
 • Projektanfrage: https://www.pragma-code.de/projektanfrage
-• LinkedIn: https://www.linkedin.com/in/alexander-ohl/`,
+• LinkedIn: https://www.linkedin.com/in/alexander-ohl/
+• Pragma Code: Instagram https://www.instagram.com/pragmacode.de/ · YouTube https://www.youtube.com/@Pragma-Code`,
 
 			sudo: `zsh: permission denied: Netter Versuch! Sie haben bereits vollen Zugriff, um die Website zu erkunden.
 Tipp: sudo hire alexander`,
@@ -677,10 +682,13 @@ ${initialLines[2].out}`,
 
 		function formatOutputHtml(text: string) {
 			const escaped = escapeHtml(text);
-			return escaped.replace(
-				/(https?:\/\/[^\s]+)/g,
-				'<a href="$1" target="_blank" rel="noopener" style="color:var(--pc-yellow);text-decoration:underline;">$1</a>'
-			);
+			return escaped.replace(/https?:\/\/[^\s]+/g, (url) => {
+				const channel = pragmaCodeChannels.find(channel => channel.url === url);
+				const attributes = channel
+					? `rel="noopener noreferrer" aria-label="Pragma Code · ${channel.name}" title="Pragma Code · ${channel.name}"`
+					: 'rel="noopener"';
+				return `<a href="${url}" target="_blank" ${attributes} style="color:var(--pc-yellow);text-decoration:underline;">${url}</a>`;
+			});
 		}
 
 		// Neuer Eintrag mit Prompt-Zeile; eine noch tippende Antwort wird vorher sofort fertig
