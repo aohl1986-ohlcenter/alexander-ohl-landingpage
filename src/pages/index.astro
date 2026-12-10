@@ -4,6 +4,7 @@ import { posts } from '../data/posts';
 import { PERSON_ID, jobTitle, personSameAs, pragmaCodeOrganization } from '../data/person';
 import Maschinenraum from '../components/Maschinenraum.astro';
 import Kundenstimmen from '../components/Kundenstimmen.astro';
+import VorstellungsVideo from '../components/VorstellungsVideo.astro';
 import PragmaCodeChannels from '../components/PragmaCodeChannels.astro';
 import CareerChapters, { type CareerChapter } from '../components/CareerChapters.astro';
 import { werdegangCommits, jsonForScript } from '../data/werdegang-git';
@@ -540,6 +541,7 @@ const personSchema = {
 					<div class="sec-eyebrow pc-mono">07 — Kontakt</div>
 					<h2 class="sec-title">Lassen Sie uns sprechen.</h2>
 					<p class="sec-lede">Kurze Frage, konkretes Projekt oder erst einmal unverbindlich sondieren — ich antworte in der Regel innerhalb von 24 Stunden.</p>
+					<VorstellungsVideo lang="de" />
 					<div class="contact-actions">
 						<a class="btn-primary" href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">20-Min. Discovery-Call buchen</a>
 						<a class="btn-ghost" href="mailto:info@pragma-code.de">info@pragma-code.de</a>

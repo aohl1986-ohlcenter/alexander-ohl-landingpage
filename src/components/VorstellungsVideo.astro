@@ -1,0 +1,92 @@
+---
+// Vorstellungsvideo (10.12.2026, Google Flow + Remotion, 16:9, 60 s), im
+// Kontaktbereich über den Buttons: Wer einen Termin bucht, sieht vorher, mit wem
+// er spricht. Dateien sind Kopien aus dem Repo pragma-code-website
+// (public/video/pragma-code-vorstellung.*), dort auch auf /kontakt eingebunden.
+// Deutsche Untertitel sind eingebrannt, darum ist die DE-Spur nur angeboten und
+// die EN-Spur auf der EN-Seite an. Kennzeichnung nach EU AI Act Art. 50 steht
+// unter dem Video, nicht im Bild.
+import captionsDe from '../../public/video/pragma-code-vorstellung.de.vtt?raw';
+import { PERSON_ID, SITE_ROOT } from '../data/person';
+
+export interface Props { lang: 'de' | 'en' }
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+
+const t = {
+	de: {
+		eyebrow: 'Vorab in einer Minute',
+		hint: '🔊 Ton einschalten',
+		ki: 'KI-generiertes Video mit meinem Avatar, Kundenstimmen im Original.',
+		name: 'Pragma Code in einer Minute: Alexander Ohl stellt sich vor',
+		description: 'Alexander Ohl stellt Pragma Code in einer Minute vor: KI-Automatisierung, Sichtbarkeit in Google und KI-Suche, schnelle Websites, Festpreis vorab und Prototyp statt Pflichtenheft.'
+	},
+	en: {
+		eyebrow: 'One minute up front',
+		hint: '🔊 Turn on sound · German with English subtitles',
+		ki: 'AI-generated video featuring my avatar; client testimonials are original footage.',
+		name: 'Pragma Code in one minute: Alexander Ohl introduces himself',
+		description: 'Alexander Ohl introduces Pragma Code in one minute: AI automation, visibility on Google and in AI search, fast websites, a fixed price up front and a prototype instead of a specification document.'
+	}
+}[lang];
+
+// Transkript aus der VTT: nur Textzeilen, ohne Kopf, Nummern und Zeitangaben.
+const transcript = captionsDe
+	.split(/\r?\n/)
+	.filter((l) => l.trim() && l.trim() !== 'WEBVTT' && !/^\d+$/.test(l.trim()) && !l.includes('-->'))
+	.join(' ');
+
+const videoSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'VideoObject',
+	name: t.name,
+	description: t.description,
+	thumbnailUrl: `${SITE_ROOT}/video/pragma-code-vorstellung-poster.webp`,
+	contentUrl: `${SITE_ROOT}/video/pragma-code-vorstellung.mp4`,
+	uploadDate: '2026-12-10',
+	duration: 'PT60S',
+	inLanguage: 'de',
+	transcript,
+	author: { '@id': PERSON_ID }
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(videoSchema)} />
+
+<figure class="vv" id={isEn ? 'introduction' : 'vorstellung'}>
+	<span class="vv-eyebrow pc-mono">{t.eyebrow}</span>
+	<video
+		class="vv-video"
+		controls
+		playsinline
+		preload="none"
+		width="1280"
+		height="720"
+		poster="/video/pragma-code-vorstellung-poster.webp"
+	>
+		<source src="/video/pragma-code-vorstellung.mp4" type="video/mp4" />
+		<track kind="captions" src="/video/pragma-code-vorstellung.de.vtt" srclang="de" label="Deutsch" />
+		<track kind="subtitles" src="/video/pragma-code-vorstellung.en.vtt" srclang="en" label="English" default={isEn} />
+	</video>
+	<figcaption class="vv-hint">
+		<span>{t.hint}</span>
+		<span>{t.ki}</span>
+	</figcaption>
+</figure>
+
+<style>
+	.vv { margin: 28px auto 32px; max-width: 680px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+	.vv-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pc-fg-3); }
+	.vv-video {
+		width: 100%;
+		/* height: auto ist Pflicht, sonst setzen die width/height-Attribute eine feste Höhe. */
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border-radius: 18px;
+		border: 1px solid var(--pc-line-2);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+		background: #0a0e23;
+		display: block;
+	}
+	.vv-hint { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--pc-fg-3); }
+</style>

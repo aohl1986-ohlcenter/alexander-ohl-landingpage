@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { PERSON_ID, jobTitle, personSameAs, pragmaCodeOrganization } from '../../data/person';
 import Maschinenraum from '../../components/Maschinenraum.astro';
 import Kundenstimmen from '../../components/Kundenstimmen.astro';
+import VorstellungsVideo from '../../components/VorstellungsVideo.astro';
 import PragmaCodeChannels from '../../components/PragmaCodeChannels.astro';
 import CareerChapters, { type CareerChapter } from '../../components/CareerChapters.astro';
 import { werdegangCommits, jsonForScript } from '../../data/werdegang-git';
@@ -520,6 +521,7 @@ const personSchema = {
 					<div class="sec-eyebrow pc-mono">07 — Contact</div>
 					<h2 class="sec-title">Let's talk.</h2>
 					<p class="sec-lede">A quick question, a concrete project or just an exploratory chat — I usually reply within 24 hours.</p>
+					<VorstellungsVideo lang="en" />
 					<div class="contact-actions">
 						<a class="btn-primary" href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">Book 20-Min. Discovery Call</a>
 						<a class="btn-ghost" href="mailto:info@pragma-code.de">info@pragma-code.de</a>
