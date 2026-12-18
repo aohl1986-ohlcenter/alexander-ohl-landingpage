@@ -248,3 +248,21 @@ gemeinsame Profil-Daten); CV-Inhalte stammen aus dem Werdegang des Inhabers.
 - Fotos nicht ins Person-Schema `image`.
 - Foto-Auswahl der Werdegang-Fotos steht (8 Fotos); Fotos mit Dritten oder Freizeitbezug
   bewusst nicht verwendet.
+
+## Redesign Startseite (live seit 18.12.2026, master 43d4242)
+
+- Grundlage: Antigravity-Studie Konzept A + aus B Expertise-Index und heller Kundenstimmen-Abschnitt.
+  Reihenfolge: Hero → Proof-Leiste (t3n + Kennzahlen) → Vorstellungsvideo → 01 Expertise (Tabs, alle
+  Panels im HTML) → 02 Prinzipien → 03 Referenzen (Flaggschiffe + Filter) + Kundenstimmen hell →
+  04 Maschinenraum → 05 Werdegang → 06 Wissen (Tabs) → 07 Kontakt → Footer (3-Spalten-Raster).
+- Bürofoto und Tech-Ticker sind von der Startseite entfernt (Bilddateien liegen noch in `public/assets`).
+- Styles der Startseite in `src/styles/home.css` (alles unter `.home-page` verschachtelt — **`@keyframes`
+  gehören auf die oberste Ebene**, sonst bricht Lightning CSS den Build ab), Bedienlogik in
+  `src/scripts/home-controls.js`.
+- Maschinenraum = „Schaltkreis-Leitstand“ (Platine, Engine-Core mit aktiv/gesamt aus Live-Daten,
+  Telemetrie-Inspektor, Protokoll als `<details>`).
+- Kapitel 3 zeigt statt „Foto gesucht“ eine **gezeichnete Illustration** des Schulungsraums
+  (`public/assets/illustrationen/`, bewusst nicht im Werdegang-Ordner → nicht in der Bild-Sitemap),
+  als Illustration beschriftet, ohne Gemeinde-Bezug.
+- Dev-Server hält nach Komponenten-Umbauten manchmal alte Scoped-Styles im Speicher → neu starten,
+  bevor man einen Darstellungsfehler sucht.
