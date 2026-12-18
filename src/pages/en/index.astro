@@ -1,5 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/home.css';
+import homeControls from '../../scripts/home-controls.js?raw';
+import { posts } from '../../data/posts';
 import { PERSON_ID, jobTitle, personSameAs, pragmaCodeOrganization } from '../../data/person';
 import Maschinenraum from '../../components/Maschinenraum.astro';
 import Kundenstimmen from '../../components/Kundenstimmen.astro';
@@ -8,49 +11,11 @@ import PragmaCodeChannels from '../../components/PragmaCodeChannels.astro';
 import CareerChapters, { type CareerChapter } from '../../components/CareerChapters.astro';
 import { werdegangCommits, jsonForScript } from '../../data/werdegang-git';
 
-// Tech stack: linked to official vendor sites where applicable.
-const stack: { label: string; url?: string }[] = [
-	{ label: 'React', url: 'https://react.dev/' },
-	{ label: 'Next.js', url: 'https://nextjs.org/' },
-	{ label: 'Astro', url: 'https://astro.build/' },
-	{ label: 'TypeScript', url: 'https://www.typescriptlang.org/' },
-	{ label: 'Node.js', url: 'https://nodejs.org/' },
-	{ label: 'Python', url: 'https://www.python.org/' },
-	{ label: 'PHP', url: 'https://www.php.net/' },
-	{ label: 'WordPress', url: 'https://wordpress.org/' },
-	{ label: 'WooCommerce', url: 'https://woocommerce.com/' },
-	{ label: 'Shopify', url: 'https://www.shopify.com/' },
-	{ label: 'JTL-Shop', url: 'https://www.jtl-software.de/' },
-	{ label: 'n8n', url: 'https://n8n.io/' },
-	{ label: 'RAG' },
-	{ label: 'AI Agents' },
-	{ label: 'Claude', url: 'https://www.anthropic.com/claude' },
-	{ label: 'Gemini', url: 'https://ai.google.dev/' },
-	{ label: 'Docker', url: 'https://www.docker.com/' },
-	{ label: 'Git', url: 'https://git-scm.com/' },
-	{ label: 'SEO' },
-	{ label: 'GEO' },
-	{ label: 'Schema.org', url: 'https://schema.org/' },
-	{ label: 'Bright Data', url: 'https://brightdata.com/' },
-	{ label: 'Cloudflare', url: 'https://www.cloudflare.com/' },
-	{ label: 'Vercel', url: 'https://vercel.com/' },
-	{ label: 'AWS', url: 'https://aws.amazon.com/' },
-	{ label: 'Supabase', url: 'https://supabase.com/' },
-	{ label: 'Neon', url: 'https://neon.com/' },
-	{ label: 'Zapier', url: 'https://zapier.com/' },
-	{ label: 'Elementor', url: 'https://elementor.com/' },
-	{ label: 'Figma', url: 'https://www.figma.com/' },
-	{ label: 'Remotion', url: 'https://www.remotion.dev/' },
-	{ label: 'Ahrefs', url: 'https://ahrefs.com/' },
-];
-const ticker = [...stack, ...stack];
-
-// Pragma-Code service pages (English version).
-const services: { label: string; url: string }[] = [
-	{ label: 'AI Automation', url: 'https://www.pragma-code.de/en/ai-automation' },
-	{ label: 'Web Development', url: 'https://www.pragma-code.de/en/web-development' },
-	{ label: 'SEO & GEO', url: 'https://www.pragma-code.de/en/seo-content' },
-	{ label: 'E-Commerce', url: 'https://www.pragma-code.de/en/e-commerce' },
+const expertise = [
+	{ title: 'AI Automation', desc: 'RAG pipelines, n8n workflows and autonomous AI agents that take over routine processes — securely integrated into existing tech stacks.', chips: ['RAG', 'n8n', 'Agents'], url: 'https://www.pragma-code.de/en/ai-automation' },
+	{ title: 'Web Development', desc: 'Fast, maintainable websites and applications with React, Next.js and Astro — built with top performance and Core Web Vitals from day one.', chips: ['React', 'Next.js', 'Astro'], url: 'https://www.pragma-code.de/en/web-development' },
+	{ title: 'SEO & GEO', desc: 'Technical SEO plus Generative Engine Optimization: structured data, llms.txt and authoritative content that AI search engines cite.', chips: ['Schema.org', 'llms.txt', 'AI Search'], url: 'https://www.pragma-code.de/en/seo-content' },
+	{ title: 'E-Commerce', desc: 'Online stores that convert: WooCommerce, Shopify and JTL — from high-converting product pages to systematic checkout optimization.', chips: ['WooCommerce', 'Shopify', 'JTL'], url: 'https://www.pragma-code.de/en/e-commerce' },
 ];
 
 // 4 non-negotiable engineering & architecture principles
@@ -145,18 +110,18 @@ const careerChapters: CareerChapter[] = [
 ];
 
 // Case studies & client projects
-const references: { url?: string; host: string; name: string; meta: string; text: string; metric?: string }[] = [
+const references: { url?: string; host: string; name: string; meta: string; text: string; metric?: string; category?: 'seo' | 'web' }[] = [
 	{ url: 'https://esentrans.de/', host: 'esentrans.de', name: 'EsenTrans', meta: 'Moving company · Würzburg', metric: '+111% organic clicks in 3 months', text: 'Built a custom WordPress plugin that automates Schema.org / JSON-LD structured data rollouts across dozens of city landing pages. Verified via Google Search Console.' },
 	{ host: 'Consulting engagement', name: 'Entity Visibility in AI Answers', meta: 'Personal Brand · Entity SEO & GEO', metric: '+30% AI citations in 30 days', text: 'Name and entity optimization for a high-profile consultant: landing page with rich schema, consistent knowledge graph signals, ongoing tracking via custom AI Citation Tracker.' },
 	{ url: 'https://www.pragma-code.de/en/ai-visibility-monitoring', host: 'pragma-code.de', name: 'AI Citation Tracker', meta: 'Own SaaS product · live with clients', text: 'Multi-tenant SaaS that measures whether and how a brand is cited in LLM answers — built end to end, from idea to production. Next.js, Supabase, Gemini API.' },
-	{ url: 'https://shooting-solutions.de/', host: 'shooting-solutions.de', name: 'Shooting Solutions', meta: 'Shooting sports & training · ~300 products', text: 'Six-month SEO sprint: Backlink acquisition, technical SEO audits, Local SEO and editorial blog content.' },
-	{ url: 'https://www.imkerpur.de/lp/', host: 'imkerpur.de/lp', name: 'ImkerPur', meta: 'Online store · Honey & beekeeping', text: 'Expanded JTL-Shop with SEO-optimized product and landing pages, strengthening visibility across organic search.' },
-	{ url: 'https://www.n-w-reisemobile.de/', host: 'n-w-reisemobile.de', name: 'N&W Reisemobile', meta: 'Camper rental · Bad Essen', text: 'Complete digital revamp: Responsive website, search engine optimization and social media presence for a significant boost in booking requests.' },
-	{ url: 'https://xn--physiotherapie-osnabrck-wpc.com/', host: 'physiotherapie-osnabrück.com', name: 'Physiotherapie Osnabrück', meta: 'Physiotherapy clinic · Osnabrück', text: 'Website redesign, Local SEO and social media presence: substantial increase in online visibility and patient appointment requests.' },
-	{ url: 'https://k-kbau.de/', host: 'k-kbau.de', name: 'K&K Bau GbR', meta: 'Construction company · Structural engineering', text: 'Designed, built and SEO-optimized the entire corporate web presence from scratch.' },
-	{ url: 'https://www.alando-palais.de/', host: 'alando-palais.de', name: 'Alando Palais', meta: 'Hotel · Bar · Event venue · Osnabrück', text: 'Upgraded online presence in partnership with Next Choice agency — Google Business profile and active reputation management.' },
-	{ url: 'https://www.kasinopark.com/', host: 'kasinopark.com', name: 'Kasinopark', meta: 'Community venue · Georgsmarienhütte', text: 'Multi-year engagement: Web development, online presence, digital marketing and SEO care.' },
-	{ url: 'https://yms-osnabrueck.de/', host: 'yms-osnabrueck.de', name: 'YMS Osnabrück', meta: 'Osnabrück', text: 'Over a year of comprehensive support: SEO, online visibility, Google Business optimization and social media.' },
+	{ url: 'https://shooting-solutions.de/', category: 'seo', host: 'shooting-solutions.de', name: 'Shooting Solutions', meta: 'Shooting sports & training · ~300 products', text: 'Six-month SEO sprint: Backlink acquisition, technical SEO audits, Local SEO and editorial blog content.' },
+	{ url: 'https://www.imkerpur.de/lp/', category: 'web', host: 'imkerpur.de/lp', name: 'ImkerPur', meta: 'Online store · Honey & beekeeping', text: 'Expanded JTL-Shop with SEO-optimized product and landing pages, strengthening visibility across organic search.' },
+	{ url: 'https://www.n-w-reisemobile.de/', category: 'web', host: 'n-w-reisemobile.de', name: 'N&W Reisemobile', meta: 'Camper rental · Bad Essen', text: 'Complete digital revamp: Responsive website, search engine optimization and social media presence for a significant boost in booking requests.' },
+	{ url: 'https://xn--physiotherapie-osnabrck-wpc.com/', category: 'web', host: 'physiotherapie-osnabrück.com', name: 'Physiotherapie Osnabrück', meta: 'Physiotherapy clinic · Osnabrück', text: 'Website redesign, Local SEO and social media presence: substantial increase in online visibility and patient appointment requests.' },
+	{ url: 'https://k-kbau.de/', category: 'web', host: 'k-kbau.de', name: 'K&K Bau GbR', meta: 'Construction company · Structural engineering', text: 'Designed, built and SEO-optimized the entire corporate web presence from scratch.' },
+	{ url: 'https://www.alando-palais.de/', category: 'seo', host: 'alando-palais.de', name: 'Alando Palais', meta: 'Hotel · Bar · Event venue · Osnabrück', text: 'Upgraded online presence in partnership with Next Choice agency — Google Business profile and active reputation management.' },
+	{ url: 'https://www.kasinopark.com/', category: 'web', host: 'kasinopark.com', name: 'Kasinopark', meta: 'Community venue · Georgsmarienhütte', text: 'Multi-year engagement: Web development, online presence, digital marketing and SEO care.' },
+	{ url: 'https://yms-osnabrueck.de/', category: 'seo', host: 'yms-osnabrueck.de', name: 'YMS Osnabrück', meta: 'Osnabrück', text: 'Over a year of comprehensive support: SEO, online visibility, Google Business optimization and social media.' },
 ];
 
 // Featured Thought Leadership & Technical Deep-Dives from Pragma-Code (verified canonical URLs)
@@ -222,23 +187,22 @@ const personSchema = {
 	lang="en"
 >
 	<Fragment slot="head">
-		<link rel="preload" as="image" href="/assets/alexander-ohl-buero-1200.webp" imagesrcset="/assets/alexander-ohl-buero-800.webp 800w, /assets/alexander-ohl-buero-1200.webp 1200w, /assets/alexander-ohl-buero-1600.webp 1600w" imagesizes="(max-width: 1200px) 100vw, 1104px" fetchpriority="high" />
 		<script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 	</Fragment>
 
+	<div class="home-page">
 	<!-- HEADER -->
 	<header class="hd">
 		<div class="pc-container hd-inner">
 			<a class="hd-logo" href="/en" aria-label="alexander@ohl:~$ — Home of Alexander Ohl">
-				<span class="prompt">alexander@ohl</span><span class="tilde">:~$</span><span class="caret" aria-hidden="true"></span>
+				<span class="prompt">alexander@ohl</span><span class="tilde">:~$</span><span class="hd-dot" aria-hidden="true"></span>
 			</a>
 			<nav class="hd-nav" aria-label="Main navigation">
 				<a href="#expertise">Expertise</a>
-				<a href="#principles">Principles</a>
-				<a href="#background">Background</a>
 				<a href="#references">References</a>
 				<a href="#engine-room">Engine room</a>
-				<a href="#articles">Articles</a>
+				<a href="#background">Background</a>
+				<a href="#fachartikel">Insights</a>
 				<a href="#contact" class="hd-cta">Contact</a>
 				<a href="/" class="hd-lang" lang="de" aria-label="Auf Deutsch wechseln">DE</a>
 				<button type="button" class="hd-menu-btn" popovertarget="hd-menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16" /><path class="i-close" d="M6 6l12 12M18 6L6 18" /></svg></button>
@@ -247,11 +211,13 @@ const personSchema = {
 		<div id="hd-menu" class="hd-menu" popover>
 			<nav aria-label="Sections">
 				<a href="#expertise">Expertise</a>
-				<a href="#principles">Principles</a>
-				<a href="#background">Background</a>
 				<a href="#references">References</a>
 				<a href="#engine-room">Engine room</a>
-				<a href="#articles">Articles</a>
+				<a href="#background">Background</a>
+				<a href="#fachartikel">Insights</a>
+				<a href="#contact">Contact</a>
+				<a href="/blog" hreflang="de">Blog (in German)</a>
+				<a href="/" lang="de">Deutsch</a>
 			</nav>
 		</div>
 	</header>
@@ -266,7 +232,6 @@ const personSchema = {
 	</script>
 
 	<main>
-		<!-- HERO -->
 		<section class="hero">
 			<div class="hero-bg" aria-hidden="true"></div>
 			<div class="pc-container hero-inner">
@@ -281,15 +246,9 @@ const personSchema = {
 						AI automation, modern web development,
 						SEO &amp; GEO and e-commerce — from concept to measurable result.
 					</p>
-					<div class="hero-tags">
-						{services.map(s => (
-							<a class="tag" href={s.url} target="_blank" rel="noopener noreferrer" title={`${s.label} at Pragma-Code`}><span class="dot"></span>{s.label}</a>
-						))}
-					</div>
 					<div class="hero-ctas">
 						<a class="btn-primary" href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">Book Discovery Call</a>
 						<a class="btn-ghost" href="#contact">Request a project</a>
-						<a class="btn-ghost" href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">LinkedIn ↗</a>
 					</div>
 				</div>
 
@@ -331,107 +290,142 @@ const personSchema = {
 			</div>
 		</section>
 
-		<!-- PHOTO BANNER -->
-		<section class="photo reveal">
+		<section class="ribbon" aria-label="Metrics">
+			<div class="pc-container ribbon-inner">
+				<a class="press-badge" href="https://t3n.de/news/astro-oder-wordpress-was-eine-unternehmenswebsite-in-drei-jahren-wirklich-kostet-1776667/" target="_blank" rel="noopener noreferrer" aria-label="Published in t3n – read the guest article">
+					<span class="pc-mono">Published in</span>
+					<span class="t3n-logo" aria-hidden="true"></span>
+				</a>
+				<div class="ribbon-metrics">
+					<div class="stat"><div class="num">15<span>+</span></div><div class="lab">Years of experience</div></div>
+					<div class="stat"><div class="num">40<span>+</span></div><div class="lab">Client projects</div></div>
+					<div class="stat"><div class="num">3</div><div class="lab">Languages fluent</div></div>
+					<div class="stat"><div class="num">&lt;24<span>h</span></div><div class="lab">Response time</div></div>
+				</div>
+			</div>
+		</section>
+
+		<section class="anchor-sec" aria-labelledby="intro-title">
 			<div class="pc-container">
-				<figure class="photo-frame">
-					<img
-						src="/assets/alexander-ohl-buero-1200.webp"
-						srcset="/assets/alexander-ohl-buero-800.webp 800w, /assets/alexander-ohl-buero-1200.webp 1200w, /assets/alexander-ohl-buero-1600.webp 1600w"
-						sizes="(max-width: 1200px) 100vw, 1104px"
-						alt="Alexander Ohl in the Pragma Code office"
-						width="1634" height="640"
-						fetchpriority="high"
-					/>
-					<figcaption class="photo-strip">
-						<span class="live"><span class="live-dot"></span>Available for projects</span>
-						<span class="photo-meta">Alexander Ohl · Founder, Pragma-Code</span>
-						<span class="photo-meta">DACH · Remote</span>
-					</figcaption>
-				</figure>
+				<div class="anchor-card">
+					<VorstellungsVideo lang="en" />
+					<div class="anchor-info">
+						<span class="avail-pill"><span class="avail-dot" aria-hidden="true"></span>Available for projects · DACH · Remote</span>
+						<h2 id="intro-title">Know who you’ll be working with in one minute.</h2>
+						<p>You speak directly with the engineer who designs the architecture, writes the code and builds the AI workflows. You get a fixed price up front and a prototype in place of a specification document.</p>
+					</div>
+				</div>
 			</div>
 		</section>
 
-		<!-- STATS -->
-		<section class="stats reveal" aria-label="Metrics">
-			<div class="pc-container stats-inner">
-				<div class="stat"><div class="num">15<span>+</span></div><div class="lab">Years of experience</div></div>
-				<div class="stat"><div class="num">40<span>+</span></div><div class="lab">Client projects</div></div>
-				<div class="stat"><div class="num">3</div><div class="lab">Languages fluent</div></div>
-				<div class="stat"><div class="num">&lt;24<span>h</span></div><div class="lab">Response time</div></div>
-			</div>
-		</section>
-
-		<!-- TECH TICKER -->
-		<div class="ticker" aria-hidden="true">
-			<div class="ticker-track" style={`--ticker-count: ${stack.length}`}>
-				{ticker.map(t => t.url
-					? <a class="ticker-item" href={t.url} target="_blank" rel="noopener noreferrer" tabindex="-1">{t.label}</a>
-					: <span class="ticker-item">{t.label}</span>
-				)}
-			</div>
-		</div>
-
-		<!-- 01 — EXPERTISE -->
 		<section class="sec" id="expertise">
 			<div class="pc-container">
 				<div class="sec-eyebrow pc-mono">01 — Expertise</div>
-				<h2 class="sec-title">How I help businesses move forward</h2>
-				<div class="cards">
-					<article class="card reveal">
-						<div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M12 9V5"/><circle cx="12" cy="3.6" r="1.3"/><path d="M2 13v3M22 13v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M9.5 17.5h5"/></svg></div>
-						<h3>AI Automation</h3>
-						<p>RAG pipelines, n8n workflows and autonomous AI agents that take over routine processes — securely integrated into existing tech stacks.</p>
-						<div class="card-chips"><span>RAG</span><span>n8n</span><span>Agents</span></div>
-						<a class="card-cta" href="https://www.pragma-code.de/en/ai-automation" target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
-					</article>
-					<article class="card reveal">
-						<div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg></div>
-						<h3>Web Development</h3>
-						<p>Fast, maintainable websites and applications with React, Next.js and Astro — built with top performance and Core Web Vitals from day one.</p>
-						<div class="card-chips"><span>React</span><span>Next.js</span><span>Astro</span></div>
-						<a class="card-cta" href="https://www.pragma-code.de/en/web-development" target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
-					</article>
-					<article class="card reveal">
-						<div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.7-4.7"/><path d="M7.6 11.4l1.9-1.9 1.5 1.5 2.6-2.6"/></svg></div>
-						<h3>SEO &amp; GEO</h3>
-						<p>Technical SEO plus Generative Engine Optimization: structured data, llms.txt and authoritative content that AI search engines cite.</p>
-						<div class="card-chips"><span>Schema.org</span><span>llms.txt</span><span>AI Search</span></div>
-						<a class="card-cta" href="https://www.pragma-code.de/en/seo-content" target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
-					</article>
-					<article class="card reveal">
-						<div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/><path d="M3 4h2l2.2 11h11l1.8-8H6.2"/></svg></div>
-						<h3>E-Commerce</h3>
-						<p>Online stores that convert: WooCommerce, Shopify and JTL — from high-converting product pages to systematic checkout optimization.</p>
-						<div class="card-chips"><span>WooCommerce</span><span>Shopify</span><span>JTL</span></div>
-						<a class="card-cta" href="https://www.pragma-code.de/en/e-commerce" target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
-					</article>
+				<h2 class="sec-title" id="expertise-title">How I help businesses move forward</h2>
+				<div class="expertise-index" data-tabs>
+					<div class="expertise-list" role="tablist" aria-orientation="vertical" aria-labelledby="expertise-title" hidden>
+						{expertise.map((item, i) => (
+							<button type="button" class="expertise-tab" role="tab" id={`expertise-tab-${i}`} aria-controls={`expertise-panel-${i}`} aria-selected={i === 0}>
+								<span class="expertise-tab-num pc-mono" aria-hidden="true">0{i + 1}</span>
+								<span>{item.title}</span>
+								<span class="expertise-arrow" aria-hidden="true">↗</span>
+							</button>
+						))}
+					</div>
+					<div class="expertise-panels">
+						{expertise.map((item, i) => (
+							<article class="expertise-panel" id={`expertise-panel-${i}`}>
+								<h3>{item.title}</h3>
+								<p>{item.desc}</p>
+								<div class="card-chips">{item.chips.map(chip => <span>{chip}</span>)}</div>
+								<a class="card-cta" href={item.url} target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
+							</article>
+						))}
+					</div>
 				</div>
 			</div>
 		</section>
 
-		<!-- 02 — PRINCIPLES (4-IN-A-ROW) -->
 		<section class="sec sec-alt" id="principles">
-			<div class="pc-container">
-				<div class="sec-eyebrow pc-mono">02 — Principles</div>
-				<h2 class="sec-title">How I work: 4 non-negotiable principles</h2>
-				<p class="sec-lede">No vendor lock-ins, no AI hype without ROI: My systems are built for long-term autonomy, measurable business outcomes, and radical speed.</p>
-				<div class="principles-grid">
-					{principles.map(p => (
-						<article class="principle-card reveal">
-							<div class="principle-num pc-mono">{p.num}</div>
-							<h3>{p.title}</h3>
-							<p>{p.desc}</p>
-						</article>
-					))}
+			<div class="pc-container principles-layout">
+				<div class="principles-intro">
+					<div class="sec-eyebrow pc-mono">02 — Principles</div>
+					<h2 class="sec-title">How I work: 4 non-negotiable principles</h2>
+					<p class="sec-lede">No vendor lock-ins, no AI hype without ROI: My systems are built for long-term autonomy, measurable business outcomes, and radical speed.</p>
 				</div>
+				<ol class="principles-list">
+					{principles.map(p => (
+						<li class="principle-item">
+							<div class="principle-num pc-mono" aria-hidden="true">{p.num}</div>
+							<div>
+								<h3>{p.title}</h3>
+								<p>{p.desc}</p>
+							</div>
+						</li>
+					))}
+				</ol>
 			</div>
 		</section>
 
-		<!-- 03 — BACKGROUND -->
+		<section class="sec" id="references">
+			<div class="pc-container">
+				<div class="sec-eyebrow pc-mono">03 — Case Studies</div>
+				<h2 class="sec-title">Selected projects</h2>
+				<div class="flag-grid">
+					{references.slice(0, 3).map(r => {
+						const Tag = r.url ? 'a' : 'div';
+						const linkProps = r.url ? { href: r.url, target: '_blank', rel: 'noopener' } : {};
+						return (
+							<Tag class="flag-card" {...linkProps}>
+								<div class="ref-host pc-mono">{r.host}{r.url ? ' ↗' : ''}</div>
+								<h3>{r.name}</h3>
+								<div class="ref-meta">{r.meta}</div>
+								{r.metric && <div class="ref-metric">{r.metric}</div>}
+								<p>{r.text}</p>
+							</Tag>
+						);
+					})}
+				</div>
+				<div class="project-directory" data-project-directory>
+					<div class="filter-bar">
+						<h3 class="pc-mono">More client projects</h3>
+						<div class="filter-pills" role="group" aria-label="Filter projects" hidden>
+							<button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All</button>
+							<button type="button" class="filter-pill" data-filter="seo" aria-pressed="false">SEO &amp; GEO</button>
+							<button type="button" class="filter-pill" data-filter="web" aria-pressed="false">Web &amp; Shops</button>
+						</div>
+					</div>
+					<div class="archive-grid">
+						{references.slice(3).map(r => (
+							<a class="archive-card" data-category={r.category} href={r.url} target="_blank" rel="noopener">
+								<div class="archive-top">
+									<h4>{r.name}</h4>
+									<span class="ref-host pc-mono">{r.host} ↗</span>
+								</div>
+								<div class="ref-meta">{r.meta}</div>
+								<p>{r.text}</p>
+							</a>
+						))}
+					</div>
+				</div>
+				<p class="refs-more">Detailed case studies with numbers and approach: <a href="https://www.pragma-code.de/en" target="_blank" rel="noopener">pragma-code.de</a></p>
+			</div>
+		</section>
+
+		<Kundenstimmen lang="en" />
+
+		<section class="sec" id="engine-room">
+			<div class="pc-container">
+				<div class="sec-eyebrow pc-mono">04 — Engine room</div>
+				<h2 class="sec-title">Systems working for me right now.</h2>
+				<p class="sec-lede">What I build for clients, I also run myself. This status comes straight from the systems: updated hourly, not edited, without any client or personal data.</p>
+				<Maschinenraum lang="en" />
+			</div>
+		</section>
+
 		<section class="sec" id="background">
 			<div class="pc-container">
-				<div class="sec-eyebrow pc-mono">03 — Background</div>
+				<div class="sec-eyebrow pc-mono">05 — Background</div>
 				<h2 class="sec-title">From the engine room to AI systems</h2>
 				<p class="sec-lede">From the frigate "Bayern" through hands-on system administration and agency leadership to independent IT engineering — each milestone sharpened the deep architectural thinking behind every project.</p>
 				<CareerChapters
@@ -449,79 +443,62 @@ const personSchema = {
 			</div>
 		</section>
 
-		<!-- 04 — REFERENCES -->
-		<section class="sec sec-alt" id="references">
-			<div class="pc-container">
-				<div class="sec-eyebrow pc-mono">04 — Case Studies</div>
-				<h2 class="sec-title">Selected projects</h2>
-				<div class="refs">
-					{references.map(r => {
-						const Tag = r.url ? 'a' : 'div';
-						const linkProps = r.url ? { href: r.url, target: '_blank', rel: 'noopener' } : {};
-						return (
-							<Tag class="ref reveal" {...linkProps}>
-								<div class="ref-host pc-mono">{r.host}{r.url ? ' ↗' : ''}</div>
-								<h3>{r.name}</h3>
-								<div class="ref-meta">{r.meta}</div>
-								{r.metric && <div class="ref-metric">{r.metric}</div>}
-								<p>{r.text}</p>
-							</Tag>
-						);
-					})}
-				</div>
-				<Kundenstimmen lang="en" />
-				<p class="refs-more">Detailed case studies with numbers and approach: <a href="https://www.pragma-code.de/en" target="_blank" rel="noopener">pragma-code.de</a></p>
-			</div>
-		</section>
-
-		<!-- 05 — ENGINE ROOM (live status, see components/Maschinenraum.astro) -->
-		<section class="sec" id="engine-room">
-			<div class="pc-container">
-				<div class="sec-eyebrow pc-mono">05 — Engine room</div>
-				<h2 class="sec-title">Systems working for me right now.</h2>
-				<p class="sec-lede">What I build for clients, I also run myself. This status comes straight from the systems: updated hourly, not edited, without any client or personal data.</p>
-				<Maschinenraum lang="en" />
-			</div>
-		</section>
-
-		<!-- 06 — ARTICLES & DEEP-DIVES -->
-		<section class="sec sec-alt" id="articles">
-			<div class="pc-container">
+		<section class="sec sec-alt" id="fachartikel">
+			<div class="pc-container" id="articles">
 				<div class="sec-eyebrow pc-mono">06 — Insights &amp; Deep-Dives</div>
-				<h2 class="sec-title">Featured guides &amp; technical whitepapers</h2>
-				<p class="article-press pc-mono">
-					<span>Published in</span>
-					<a href="https://t3n.de/news/astro-oder-wordpress-was-eine-unternehmenswebsite-in-drei-jahren-wirklich-kostet-1776667/" target="_blank" rel="noopener noreferrer"
-						aria-label="t3n – read the guest article">
-						<span class="t3n-logo" aria-hidden="true"></span>
-					</a>
-				</p>
+				<h2 class="sec-title" id="knowledge-title">Featured guides &amp; technical whitepapers</h2>
 				<p class="sec-lede">Practical engineering insights from real production deployments: From Generative Engine Optimization (GEO) to autonomous AI agents and modern web architectures.</p>
-				<div class="articles-grid">
-					{articles.map(a => (
-						<a class="article-card reveal" href={a.url} target="_blank" rel="noopener">
-							<div class="article-meta">
-								<span class="article-tag">{a.tag}</span>
-								<span class="article-time pc-mono">{a.time}</span>
-							</div>
-							<h3>{a.title} <span class="arr" aria-hidden="true">↗</span></h3>
-							<p>{a.desc}</p>
-							<span class="article-link pc-mono">Read full article ↗</span>
-						</a>
-					))}
+				<div class="knowledge" data-tabs>
+					<div class="knowledge-tabs" role="tablist" aria-labelledby="knowledge-title" hidden>
+						<button type="button" class="filter-pill" role="tab" id="local-guides-tab" aria-controls="local-guides" aria-selected={false}>Guides (in German)</button>
+						<button type="button" class="filter-pill" role="tab" id="pragma-articles-tab" aria-controls="pragma-articles" aria-selected={true}>Articles at Pragma-Code</button>
+					</div>
+					<div class="knowledge-panel" id="local-guides">
+						<div class="articles-grid guides-grid">
+							{posts.map((p, i) => (
+								<a class:list={['article-card', { 'article-featured': i === 0 }]} href={`/blog/${p.slug}`} lang="de" hreflang="de">
+									<img src={`${p.hero}-800.webp`} width="800" height="450" alt={p.heroAlt} loading="lazy" decoding="async" />
+									<div class="article-body">
+										<div class="article-meta">
+											<span class="article-tag">{p.category}</span>
+											<span class="article-time pc-mono">{p.readingMinutes} Min. Lesezeit</span>
+										</div>
+										<h3>{p.title}</h3>
+										<p>{p.excerpt}</p>
+										<span class="article-link pc-mono">Vollständigen Artikel lesen →</span>
+									</div>
+								</a>
+							))}
+						</div>
+						<p class="refs-more">All guides: <a href="/blog" hreflang="de" lang="de">Blogübersicht</a>.</p>
+					</div>
+					<div class="knowledge-panel" id="pragma-articles">
+						<h3 class="articles-sub">Articles at Pragma-Code</h3>
+						<div class="articles-grid pragma-grid">
+							{articles.map(a => (
+								<a class="article-card" href={a.url} target="_blank" rel="noopener">
+									<div class="article-meta">
+										<span class="article-tag">{a.tag}</span>
+										<span class="article-time pc-mono">{a.time}</span>
+									</div>
+									<h3>{a.title} <span class="arr" aria-hidden="true">↗</span></h3>
+									<p>{a.desc}</p>
+									<span class="article-link pc-mono">Read full article ↗</span>
+								</a>
+							))}
+						</div>
+						<p class="refs-more">All whitepapers &amp; articles: <a href="https://www.pragma-code.de/en/blog" target="_blank" rel="noopener">pragma-code.de/en/blog ↗</a></p>
+					</div>
 				</div>
-				<p class="refs-more">All whitepapers &amp; articles: <a href="https://www.pragma-code.de/en/blog" target="_blank" rel="noopener">pragma-code.de/en/blog ↗</a></p>
 			</div>
 		</section>
 
-		<!-- 06 — CONTACT -->
 		<section class="sec" id="contact" data-chat-fab-hide>
 			<div class="pc-container">
-				<div class="contact reveal">
+				<div class="contact">
 					<div class="sec-eyebrow pc-mono">07 — Contact</div>
 					<h2 class="sec-title">Let's talk.</h2>
 					<p class="sec-lede">A quick question, a concrete project or just an exploratory chat — I usually reply within 24 hours.</p>
-					<VorstellungsVideo lang="en" />
 					<div class="contact-actions">
 						<a class="btn-primary" href="https://calendly.com/pragma-code-info/discovery-call" target="_blank" rel="noopener">Book 20-Min. Discovery Call</a>
 						<a class="btn-ghost" href="mailto:info@pragma-code.de">info@pragma-code.de</a>
@@ -529,15 +506,15 @@ const personSchema = {
 						<a class="btn-ghost" href="https://www.pragma-code.de/en/packages-pricing" target="_blank" rel="noopener">Packages & Pricing ↗</a>
 						<a class="btn-ghost" href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener">LinkedIn ↗</a>
 					</div>
-					<PragmaCodeChannels lang="en" placement="contact" />
 				</div>
 			</div>
 		</section>
+		<script is:inline set:html={homeControls} />
 	</main>
 
 	<!-- FOOTER -->
 	<footer class="ft" data-chat-fab-hide>
-		<div class="pc-container ft-social-row">
+		<div class="pc-container ft-social-row" id="pragma-code-social">
 			<a class="ft-status" href="#engine-room" data-mr-footer><span class="live-dot"></span><span data-mr-footer-text>View system status</span></a>
 			<nav class="ft-social" aria-label="Profiles">
 				<a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -563,17 +540,15 @@ const personSchema = {
 			</nav>
 		</div>
 	</footer>
+	</div>
 
 	<script>
 		import { pragmaCodeChannels } from '../../data/person';
 		import { readCommits, gitLog, findCommit, gitShow, stackJson } from '../../scripts/terminal-git';
 
 		// Terminal-Typing with authentic character-by-character timing and interactive CLI
-		const initialLines = [
-			{ cmd: 'whoami', out: 'Alexander Ohl — AI Automation Engineer & Full-Stack Developer' },
-			{ cmd: 'cat stack.txt', out: 'Web · SEO/GEO · AI Automation · E-Commerce' },
-			{ cmd: './verfuegbarkeit.sh', out: '● available for projects — DACH · Remote' }
-		];
+		const stackSummary = 'Web · SEO/GEO · AI Automation · E-Commerce';
+		const availability = '● available for projects — DACH · Remote';
 		const PROMPT_STR = 'alexander@ohl ~ % ';
 		const typingEl = document.getElementById('term-typing');
 		const historyEl = document.getElementById('term-history');
@@ -598,6 +573,8 @@ const personSchema = {
 		];
 		const commits = readCommits();
 		const GIT_TIP = 'Tip: click a hash or type git show <hash>';
+		const initialCommand = 'git log -n 3 --oneline';
+		const initialOutput = gitLog(commits.slice(0, 3), GIT_TIP).join('');
 
 		const COMMANDS: Record<string, string> = {
 			help: `Available commands:
@@ -658,7 +635,7 @@ Access granted. Next step: a free 20-min discovery call.
 Your branch is up to date with 'origin/main'.
 
 nothing to commit, working tree clean
-${initialLines[2].out}`,
+${availability}`,
 
 			ls: '.git/  stack.txt  verfuegbarkeit.sh'
 		};
@@ -813,9 +790,9 @@ ${initialLines[2].out}`,
 			} else if (cmd === 'ls -a' || cmd === 'ls -la' || cmd === 'll') {
 				appendOutput(rawCmd, COMMANDS['ls']);
 			} else if (cmd === 'cat stack.txt') {
-				appendOutput(rawCmd, initialLines[1].out);
+				appendOutput(rawCmd, stackSummary);
 			} else if (cmd === './verfuegbarkeit.sh' || cmd === 'sh verfuegbarkeit.sh') {
-				appendOutput(rawCmd, initialLines[2].out);
+				appendOutput(rawCmd, availability);
 			} else if (cmd === 'stack') {
 				appendOutput(rawCmd, COMMANDS['skills']);
 			} else if (cmd === 'refs' || cmd === 'cases') {
@@ -832,35 +809,22 @@ ${initialLines[2].out}`,
 		// Initial Typewriting
 		function renderStaticInitial() {
 			if (!typingEl) return;
-			typingEl.innerHTML = initialLines.map(l =>
-				`<div class="term-line"><span class="p pc-mono">${PROMPT_STR}</span><span class="cmd-text">${l.cmd}</span></div><div class="o pc-mono">${l.out}</div>`
-			).join('');
+			typingEl.innerHTML = `<div class="term-line"><span class="p pc-mono">${PROMPT_STR}</span><span class="cmd-text">${initialCommand}</span></div><div class="o pc-mono">${initialOutput}</div>`;
 			isTyping = false;
 		}
 
 		async function runTypewriter() {
 			if (!typingEl) return;
-			const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-			let html = '';
-			for (const l of initialLines) {
-				if (!isTyping) break;
-				html += `<div class="term-line"><span class="p pc-mono">${PROMPT_STR}</span><span class="cmd-text">`;
-				for (const ch of l.cmd) {
-					if (!isTyping) break;
-					html += ch === '<' ? '&lt;' : ch;
-					typingEl.innerHTML = html + '<span class="cursor"></span></span></div>';
-					if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
-					await sleep(38 + Math.random() * 45);
-				}
-				if (!isTyping) break;
-				await sleep(260);
-				html += `</span></div>\n<div class="o pc-mono">${l.out}</div>\n`;
-				typingEl.innerHTML = html;
-				if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
-				await sleep(420);
+			const prompt = `<div class="term-line"><span class="p pc-mono">${PROMPT_STR}</span><span class="cmd-text">`;
+			let typed = '';
+			for (const ch of initialCommand) {
+				if (!isTyping) return;
+				typed += ch;
+				typingEl.innerHTML = prompt + typed + '<span class="cursor"></span></span></div>';
+				await sleep(38 + Math.random() * 45);
 			}
-			isTyping = false;
-			if (containerEl) containerEl.scrollTop = containerEl.scrollHeight;
+			await sleep(260);
+			if (isTyping) renderStaticInitial();
 		}
 
 		if (reduced) {
@@ -898,7 +862,7 @@ ${initialLines[2].out}`,
 		});
 
 		// Hashes in the git log output run git show
-		historyEl?.addEventListener('click', (e) => {
+		containerEl?.addEventListener('click', (e) => {
 			const hash = (e.target as HTMLElement).closest<HTMLButtonElement>('.term-hash');
 			if (hash?.dataset.cmd) executeCommand(hash.dataset.cmd);
 		});
@@ -933,439 +897,4 @@ ${initialLines[2].out}`,
 		}
 	</script>
 
-	<style>
-		/* ===== Header ===== */
-		.hd {
-			position: sticky; top: 0; z-index: 50;
-			background: rgba(15, 20, 48, 0.82);
-			backdrop-filter: blur(12px);
-			-webkit-backdrop-filter: blur(12px);
-			border-bottom: 1px solid var(--pc-line);
-		}
-		.hd-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-		.hd-logo {
-			font-family: var(--pc-font-mono); font-size: 15px; font-weight: 600;
-			text-decoration: none; display: flex; align-items: center; gap: 1px;
-		}
-		.hd-logo .prompt { color: var(--pc-yellow); }
-		.hd-logo .tilde { color: var(--pc-fg-2); }
-		.hd-logo .caret {
-			width: 8px; height: 16px; margin-left: 5px; background: var(--pc-green);
-			animation: blink 1.2s steps(1) infinite;
-		}
-		@keyframes blink { 50% { opacity: 0; } }
-		.hd-nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 24px); }
-		.hd-nav a {
-			text-decoration: none; font-size: 13.5px; font-weight: 600; color: var(--pc-fg-2);
-			transition: color var(--pc-fast) var(--pc-ease);
-		}
-		.hd-nav a:hover { color: var(--pc-fg); }
-		.hd-cta {
-			color: var(--pc-navy-900) !important; background: var(--pc-yellow);
-			padding: 7px 15px; border-radius: var(--pc-r-pill); font-weight: 700;
-		}
-		.hd-cta:hover { background: var(--pc-yellow-soft); }
-		.hd-lang {
-			border: 1px solid var(--pc-line-2); padding: 5px 9px; border-radius: var(--pc-r-sm);
-			font-family: var(--pc-font-mono); font-size: 11.5px !important;
-		}
-		/* 1080 statt 820 px, seit der Punkt „Maschinenraum“ dazukam: darunter lief
-		   die Desktop-Navigation über den Rand (840 px: 918 px Seitenbreite). */
-		@media (max-width: 1080px) {
-			.hd-nav a:not(.hd-cta):not(.hd-lang) { display: none; }
-			.hd-logo { font-size: 13.5px; }
-			/* fast deckend: bei 0.82 schien Text unter dem Kopf durch */
-			.hd { background: rgba(15, 20, 48, 0.96); }
-			.hd-nav .hd-menu-btn { display: inline-flex; }
-		}
-		@media (max-width: 380px) {
-			.hd-nav { gap: 8px; }
-			.hd-cta { padding: 7px 12px; }
-		}
-		@media (min-width: 1081px) {
-			.hd .hd-menu:popover-open { display: none; }
-		}
-
-		/* ===== Mobiles Menü (Popover, unter 1080 px) =====
-		   Natives popover-Attribut: Öffnen, Escape und Tippen daneben regelt der
-		   Browser. Ohne Popover-Unterstützung bleibt das Panel verborgen, weil die
-		   :popover-open-Regel dann ungültig ist — die Seite verhält sich wie vorher. */
-		.hd-menu-btn {
-			display: none; align-items: center; justify-content: center;
-			width: 36px; height: 36px; padding: 0; cursor: pointer;
-			color: var(--pc-fg); background: transparent;
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-sm);
-		}
-		.hd-menu-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-		.hd-menu-btn .i-close { display: none; }
-		.hd:has(.hd-menu:popover-open) .hd-menu-btn .i-open { display: none; }
-		.hd:has(.hd-menu:popover-open) .hd-menu-btn .i-close { display: inline; }
-		.hd-menu { display: none; }
-		.hd-menu:popover-open {
-			display: block; position: fixed; inset: 64px 0 auto 0;
-			width: auto; max-width: none; margin: 0;
-			padding: 4px var(--pc-gutter) 16px;
-			color: var(--pc-fg); background: rgb(15, 20, 48);
-			border: 0; border-bottom: 1px solid var(--pc-line-2);
-		}
-		.hd-menu::backdrop { top: 64px; background: rgba(5, 8, 22, 0.6); }
-		.hd-menu nav { display: flex; flex-direction: column; }
-		.hd-menu a {
-			padding: 14px 0; text-decoration: none; font-size: 16px; font-weight: 600;
-			color: var(--pc-fg-2); border-bottom: 1px solid var(--pc-line);
-		}
-		.hd-menu a:last-child { border-bottom: 0; }
-		.hd-menu a:hover, .hd-menu a:focus-visible { color: var(--pc-yellow); }
-
-		/* ===== Hero ===== */
-		.hero { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 110px) 0; }
-		.hero-bg {
-			position: absolute; inset: 0; pointer-events: none;
-			background:
-				radial-gradient(ellipse 60% 50% at 75% 20%, rgba(255, 200, 41, 0.07), transparent 60%),
-				radial-gradient(ellipse 50% 60% at 15% 85%, rgba(122, 167, 255, 0.06), transparent 60%),
-				linear-gradient(var(--pc-line) 1px, transparent 1px),
-				linear-gradient(90deg, var(--pc-line) 1px, transparent 1px);
-			background-size: auto, auto, 56px 56px, 56px 56px;
-			mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 40%, transparent 100%);
-		}
-		.hero-inner {
-			position: relative; display: grid; gap: clamp(32px, 5vw, 64px);
-			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center;
-		}
-		@media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; } }
-		.eyebrow { display: flex; align-items: center; gap: 10px; color: var(--pc-yellow); margin-bottom: 20px; }
-		.eyebrow .bar { width: 28px; height: 2px; background: var(--pc-yellow); }
-		h1 {
-			font-size: clamp(34px, 5.4vw, 60px); line-height: 1.08; font-weight: 800;
-			letter-spacing: -0.02em; margin-bottom: 22px;
-		}
-		h1 .yellow { color: var(--pc-yellow); }
-		.lede { font-size: clamp(16px, 1.6vw, 19px); color: var(--pc-fg-2); max-width: 56ch; margin-bottom: 26px; }
-		.lede a { color: var(--pc-yellow); text-decoration: none; border-bottom: 1px solid rgba(255,200,41,.35); }
-		.hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
-		.tag {
-			display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-pill);
-			font-size: 13px; font-weight: 600; color: var(--pc-fg-2); background: rgba(255,255,255,0.02);
-			text-decoration: none;
-			transition: border-color var(--pc-fast) var(--pc-ease), color var(--pc-fast) var(--pc-ease);
-		}
-		.tag:hover { border-color: var(--pc-yellow); color: var(--pc-fg); }
-		.tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pc-yellow); }
-		.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-		.btn-primary {
-			background: var(--pc-yellow); color: var(--pc-navy-900); text-decoration: none;
-			font-weight: 800; padding: 13px 22px; border-radius: var(--pc-r-md);
-			box-shadow: var(--pc-shadow-yellow); display: inline-flex; align-items: center; justify-content: center;
-			transition: transform var(--pc-fast) var(--pc-ease), box-shadow var(--pc-fast) var(--pc-ease), background var(--pc-fast) var(--pc-ease);
-		}
-		.btn-primary:hover { background: var(--pc-yellow-soft); transform: translateY(-2px); box-shadow: var(--pc-shadow-yellow-hover); }
-		.btn-ghost {
-			border: 1px solid var(--pc-line-2); color: var(--pc-fg); text-decoration: none;
-			font-weight: 700; padding: 13px 20px; border-radius: var(--pc-r-md); display: inline-flex; align-items: center; justify-content: center;
-			transition: border-color var(--pc-fast) var(--pc-ease), background var(--pc-fast) var(--pc-ease);
-		}
-		.btn-ghost:hover { border-color: var(--pc-yellow); background: rgba(255, 200, 41, 0.06); }
-
-		/* Terminal */
-		.term {
-			background: var(--pc-navy-900); border: 1px solid var(--pc-line-2);
-			border-radius: var(--pc-r-lg); box-shadow: var(--pc-shadow-card); overflow: hidden;
-			display: flex; flex-direction: column;
-		}
-		.term-bar {
-			display: flex; align-items: center; gap: 7px; padding: 12px 16px;
-			border-bottom: 1px solid var(--pc-line); background: rgba(255,255,255,0.02);
-		}
-		.tdot { width: 11px; height: 11px; border-radius: 50%; }
-		.tdot.red { background: #ff5f57; } .tdot.ylw { background: #febc2e; } .tdot.grn { background: #28c840; }
-		.term-title { margin-left: 8px; color: var(--pc-fg-3); font-size: 12px; }
-		.term-body {
-			padding: 16px 18px; margin: 0; font-family: var(--pc-font-mono); font-size: 13px;
-			line-height: 1.85; color: var(--pc-fg); min-height: 220px; max-height: 320px;
-			overflow-y: auto; cursor: text;
-		}
-		/* Shell output in normal case; .pc-mono is meant for eyebrows and sets uppercase */
-		.term-body :global(.pc-mono) { text-transform: none; letter-spacing: 0; font-size: 12px; }
-		.term-body :global(.p) { color: var(--pc-yellow); font-weight: 700; }
-		.term-body :global(.o) { color: var(--pc-fg-2); white-space: pre-wrap; margin-bottom: 8px; margin-top: 1px; }
-		.term-body :global(.cmd-text) { color: var(--pc-fg); }
-		.term-body :global(.term-line) { margin-top: 4px; }
-		.term-body :global(.cursor) {
-			display: inline-block; width: 8px; height: 15px; vertical-align: -2px;
-			background: var(--pc-green); animation: blink 1.1s steps(1) infinite;
-		}
-		.term-prompt-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-		.term-prompt-row .p { color: var(--pc-yellow); font-weight: 700; white-space: nowrap; }
-		.term-cli-input {
-			background: transparent; border: none; outline: none;
-			color: var(--pc-fg); font-family: var(--pc-font-mono); font-size: 13px;
-			flex: 1; min-width: 140px; caret-color: var(--pc-green); padding: 0; margin: 0;
-		}
-		.term-cli-input::placeholder { color: rgba(244, 244, 236, 0.35); }
-		.term-chips {
-			display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-			padding: 10px 14px; background: rgba(0, 0, 0, 0.25); border-top: 1px solid var(--pc-line);
-		}
-		.term-chips-label { font-size: 11px; color: var(--pc-fg-3); margin-right: 2px; }
-		.term-chip {
-			font-family: var(--pc-font-mono); font-size: 11px; padding: 3px 8px;
-			background: rgba(255, 200, 41, 0.08); border: 1px solid rgba(255, 200, 41, 0.25);
-			border-radius: var(--pc-r-pill); color: var(--pc-yellow); cursor: pointer;
-			transition: background var(--pc-fast) var(--pc-ease), border-color var(--pc-fast) var(--pc-ease);
-		}
-		.term-chip:hover { background: rgba(255, 200, 41, 0.2); border-color: var(--pc-yellow); }
-		/* git log, git show, stack --json: line-by-line output with git colours */
-		.term-body :global(.o .ln) { line-height: 1.6; }
-		.term-body :global(.ln-log) { padding-left: 8ch; text-indent: -8ch; }
-		.term-body :global(.ln-msg) { padding-left: 4ch; }
-		.term-body :global(.ln-json) { padding-left: 4ch; text-indent: -4ch; }
-		.term-body :global(.ln-dim) { color: var(--pc-fg-3); margin-top: 6px; }
-		.term-body :global(.term-hash) {
-			font: inherit; text-indent: 0; color: var(--pc-yellow); background: none; border: 0; padding: 0;
-			cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px;
-		}
-		.term-body :global(.term-hash:hover) { text-decoration-style: solid; }
-		.term-body :global(.term-hash:focus-visible) { outline: 1px solid var(--pc-yellow); outline-offset: 2px; }
-		.term-body :global(.g-deco) { color: var(--pc-yellow); }
-		.term-body :global(.g-head) { color: var(--pc-blue); font-weight: 700; }
-		.term-body :global(.g-branch) { color: var(--pc-green); font-weight: 700; }
-		.term-body :global(.g-date) { color: var(--pc-fg-3); }
-		.term-body :global(.j-key) { color: var(--pc-blue); }
-		.term-body :global(.j-str) { color: var(--pc-green); }
-		.term-body :global(.o a) { color: var(--pc-yellow); text-decoration: underline; }
-
-		/* ===== Photo banner ===== */
-		.photo { padding: clamp(10px, 2vw, 24px) 0 0; }
-		.photo-frame {
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-xl);
-			overflow: hidden; box-shadow: var(--pc-shadow-card);
-		}
-		.photo-frame img { width: 100%; height: auto; }
-		.photo-strip {
-			display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px;
-			padding: 14px 22px; background: var(--pc-navy-900); border-top: 1px solid var(--pc-line);
-			font-size: 13px; color: var(--pc-fg-2);
-		}
-		.live { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--pc-green); }
-		.live-dot {
-			width: 8px; height: 8px; border-radius: 50%; background: var(--pc-green);
-			box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); animation: pulse 2s infinite;
-		}
-		@keyframes pulse {
-			0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
-			70% { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); }
-			100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-		}
-		.photo-meta:last-child { margin-left: auto; }
-
-		/* ===== Stats ===== */
-		.stats { padding: clamp(36px, 5vw, 60px) 0 0; }
-		.stats-inner {
-			display: grid; grid-template-columns: repeat(4, 1fr);
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-lg);
-			background: var(--pc-navy-700); overflow: hidden;
-		}
-		@media (max-width: 720px) { .stats-inner { grid-template-columns: repeat(2, 1fr); } }
-		.stat { padding: clamp(18px, 3vw, 30px); border-right: 1px solid var(--pc-line); }
-		.stat:last-child { border-right: none; }
-		@media (max-width: 720px) {
-			.stat:nth-child(2) { border-right: none; }
-			.stat:nth-child(-n+2) { border-bottom: 1px solid var(--pc-line); }
-		}
-		.num { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -0.02em; }
-		.num span { color: var(--pc-yellow); }
-		.lab { font-size: 13px; color: var(--pc-fg-2); margin-top: 4px; }
-
-		/* ===== Ticker ===== */
-		.ticker {
-			margin-top: clamp(40px, 6vw, 72px); border-block: 1px solid var(--pc-line);
-			overflow: hidden; background: var(--pc-navy-900); padding: 14px 0;
-		}
-		.ticker-track { display: flex; gap: 40px; width: max-content; animation: scroll calc(var(--ticker-count, 25) * 1.92s) linear infinite; } /* Tempo wie bisher (48s bei 25), unabhängig von der Anzahl */
-		@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
-		@keyframes scroll { to { transform: translateX(-50%); } }
-		.ticker-item {
-			font-family: var(--pc-font-mono); font-size: 12.5px; letter-spacing: 0.08em;
-			text-transform: uppercase; color: var(--pc-fg-3); white-space: nowrap;
-			text-decoration: none;
-		}
-		a.ticker-item { transition: color var(--pc-fast) var(--pc-ease); }
-		a.ticker-item:hover { color: var(--pc-yellow); }
-		.ticker-item::after { content: '·'; margin-left: 40px; color: var(--pc-yellow); }
-
-		/* ===== Sections ===== */
-		.sec { padding: clamp(64px, 9vw, 120px) 0; }
-		.sec-alt { background: var(--pc-navy-900); border-block: 1px solid var(--pc-line); }
-		.sec-eyebrow { color: var(--pc-yellow); margin-bottom: 14px; }
-		.sec-title {
-			font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; letter-spacing: -0.02em;
-			margin-bottom: 18px;
-		}
-		.sec-lede { color: var(--pc-fg-2); max-width: 68ch; margin-bottom: clamp(28px, 4vw, 48px); }
-
-		/* Expertise cards */
-		.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: clamp(28px, 4vw, 44px); }
-		.card {
-			background: var(--pc-navy-700); border: 1px solid var(--pc-line);
-			border-radius: var(--pc-r-lg); padding: 26px;
-			transition: transform var(--pc-base) var(--pc-ease), border-color var(--pc-base) var(--pc-ease);
-		}
-		.card:hover { transform: translateY(-4px); border-color: rgba(255, 200, 41, 0.4); }
-		.card-icon {
-			color: var(--pc-yellow);
-			width: 46px; height: 46px; display: grid; place-items: center;
-			background: rgba(255, 200, 41, 0.08); border: 1px solid rgba(255, 200, 41, 0.25);
-			border-radius: var(--pc-r-md); margin-bottom: 18px;
-		}
-		.card-icon svg { width: 24px; height: 24px; }
-		.card h3 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
-		.card p { font-size: 14.5px; color: var(--pc-fg-2); margin-bottom: 16px; }
-		.card-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-		.card-chips span {
-			font-family: var(--pc-font-mono); font-size: 11px; padding: 4px 10px;
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-pill); color: var(--pc-fg-3);
-		}
-		.card-cta {
-			display: inline-flex; align-items: center; gap: 6px; margin-top: 18px;
-			font-size: 13px; font-weight: 700; color: var(--pc-yellow); text-decoration: none;
-			transition: gap var(--pc-fast) var(--pc-ease);
-		}
-		.card-cta:hover { gap: 10px; }
-
-		/* Principles Grid: Strict 4-column row on desktop */
-		.principles-grid {
-			display: grid;
-			grid-template-columns: repeat(4, 1fr);
-			gap: 18px;
-			margin-top: clamp(28px, 4vw, 44px);
-		}
-		@media (max-width: 1060px) {
-			.principles-grid { grid-template-columns: repeat(2, 1fr); }
-		}
-		@media (max-width: 580px) {
-			.principles-grid { grid-template-columns: 1fr; }
-		}
-		.principle-card {
-			background: var(--pc-navy-700); border: 1px solid var(--pc-line);
-			border-radius: var(--pc-r-lg); padding: 24px;
-			transition: transform var(--pc-base) var(--pc-ease), border-color var(--pc-base) var(--pc-ease);
-		}
-		.principle-card:hover { transform: translateY(-4px); border-color: rgba(255, 200, 41, 0.4); }
-		.principle-num { font-size: 14px; font-weight: 800; color: var(--pc-yellow); margin-bottom: 12px; }
-		.principle-card h3 { font-size: 16.5px; font-weight: 800; line-height: 1.35; margin-bottom: 10px; }
-		.principle-card p { font-size: 13.5px; color: var(--pc-fg-2); line-height: 1.55; }
-
-		/* Education */
-		.edu { margin-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--pc-line); padding-top: 28px; }
-		.edu-label { color: var(--pc-fg-3); margin-bottom: 14px; }
-		.edu-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-		.edu-chip {
-			font-size: 13px; color: var(--pc-fg-2); padding: 8px 14px;
-			border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-pill); background: rgba(255,255,255,0.02);
-		}
-		.edu-chip strong { color: var(--pc-yellow); font-family: var(--pc-font-mono); font-weight: 600; margin-right: 4px; }
-
-		/* References */
-		.refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: clamp(28px, 4vw, 44px); }
-		.ref {
-			display: block; text-decoration: none; background: var(--pc-navy-700);
-			border: 1px solid var(--pc-line); border-radius: var(--pc-r-lg); padding: 24px;
-			transition: transform var(--pc-base) var(--pc-ease), border-color var(--pc-base) var(--pc-ease);
-		}
-		.ref:hover { transform: translateY(-4px); border-color: rgba(255, 200, 41, 0.4); }
-		.ref-host { color: var(--pc-green); margin-bottom: 12px; }
-		.ref h3 { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
-		.ref-meta { font-size: 12.5px; color: var(--pc-fg-3); margin-bottom: 10px; }
-		.ref-metric {
-			display: inline-block; margin-bottom: 10px; padding: 4px 10px;
-			border: 1px solid color-mix(in srgb, var(--pc-yellow) 45%, transparent);
-			background: color-mix(in srgb, var(--pc-yellow) 12%, transparent);
-			border-radius: 999px; font-size: 12.5px; font-weight: 600;
-			color: var(--pc-yellow); line-height: 1.35;
-		}
-		.ref p { font-size: 14px; color: var(--pc-fg-2); }
-		.refs-more { margin-top: 28px; font-size: 14px; color: var(--pc-fg-2); }
-		.refs-more a { color: var(--pc-yellow); text-decoration: none; border-bottom: 1px solid rgba(255,200,41,.35); }
-
-		/* Articles Grid */
-		.article-press {
-			display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
-			font-size: 12px; color: var(--pc-fg-3);
-		}
-		.t3n-logo {
-			display: block; height: 24px; aspect-ratio: 2000 / 617;
-			background-color: var(--pc-fg-3);
-			-webkit-mask: url(/assets/presse/t3n-logo.webp) no-repeat center / contain;
-			mask: url(/assets/presse/t3n-logo.webp) no-repeat center / contain;
-		}
-		.article-press a:hover .t3n-logo,
-		.article-press a:focus-visible .t3n-logo { background-color: var(--pc-fg-2); }
-		.articles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: clamp(28px, 4vw, 44px); }
-		.article-card {
-			display: flex; flex-direction: column; text-decoration: none;
-			background: var(--pc-navy-700); border: 1px solid var(--pc-line);
-			border-radius: var(--pc-r-lg); padding: 26px;
-			transition: transform var(--pc-base) var(--pc-ease), border-color var(--pc-base) var(--pc-ease);
-		}
-		.article-card:hover { transform: translateY(-4px); border-color: rgba(255, 200, 41, 0.4); }
-		.article-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-		.article-tag {
-			font-family: var(--pc-font-mono); font-size: 11px; font-weight: 700;
-			color: var(--pc-yellow); background: rgba(255, 200, 41, 0.1);
-			border: 1px solid rgba(255, 200, 41, 0.25); border-radius: var(--pc-r-pill);
-			padding: 3px 10px;
-		}
-		.article-time { font-size: 12px; color: var(--pc-fg-3); }
-		.article-card h3 { font-size: 17.5px; font-weight: 800; line-height: 1.35; margin-bottom: 12px; color: var(--pc-fg); }
-		.article-card h3 .arr { color: var(--pc-yellow); display: inline-block; transition: transform var(--pc-fast) var(--pc-ease); }
-		.article-card:hover h3 .arr { transform: translate(3px, -3px); }
-		.article-card p { font-size: 14px; color: var(--pc-fg-2); line-height: 1.6; margin-bottom: 18px; flex: 1; }
-		.article-link { font-size: 13px; font-weight: 700; color: var(--pc-yellow); }
-
-		/* Contact */
-		.contact { text-align: center; max-width: 760px; margin: 0 auto; }
-		.contact .sec-lede { margin-inline: auto; }
-		.contact-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-
-		/* Footer */
-		.ft { border-top: 1px solid var(--pc-line); padding: 24px 0 28px; background: var(--pc-navy-900); }
-		.ft-social-row {
-			display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center;
-			justify-content: space-between; padding-bottom: 20px; margin-bottom: 20px;
-			border-bottom: 1px solid var(--pc-line);
-		}
-		/* Systemstatus aus dem Maschinenraum (data-zustand setzt Maschinenraum.astro).
-		   Ohne Daten neutral — vorher stand hier fest "Alle Systeme funktional". */
-		.ft-status {
-			display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
-			font-size: 13px; font-weight: 700; color: var(--pc-fg-2);
-			padding: 8px 16px; border: 1px solid var(--pc-line-2);
-			border-radius: var(--pc-r-pill); background: rgba(255, 255, 255, 0.03);
-		}
-		.ft-status:not([data-zustand="ok"]) .live-dot { background: currentColor; animation: none; box-shadow: none; }
-		.ft-status[data-zustand="ok"] {
-			color: var(--pc-green); border-color: rgba(74, 222, 128, 0.25); background: rgba(74, 222, 128, 0.06);
-		}
-		.ft-status[data-zustand="warn"] {
-			color: var(--pc-orange); border-color: rgba(255, 157, 47, 0.3); background: rgba(255, 157, 47, 0.06);
-		}
-		.ft-status[data-zustand="bad"] {
-			color: #ff6b6b; border-color: rgba(255, 107, 107, 0.3); background: rgba(255, 107, 107, 0.06);
-		}
-		.ft-social { display: flex; flex-wrap: wrap; gap: 8px; }
-		.ft-social a {
-			font-family: var(--pc-font-mono); font-size: 12px; text-decoration: none;
-			color: var(--pc-fg-2); padding: 7px 13px; border: 1px solid var(--pc-line-2);
-			border-radius: var(--pc-r-pill);
-			transition: border-color var(--pc-fast) var(--pc-ease), color var(--pc-fast) var(--pc-ease);
-		}
-		.ft-social a:hover { border-color: var(--pc-yellow); color: var(--pc-yellow); }
-		.ft-inner { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
-		.ft-brand { color: var(--pc-fg-2); }
-		.ft-nav { display: flex; flex-wrap: wrap; gap: 20px; }
-		.ft-nav a { font-size: 13px; color: var(--pc-fg-2); text-decoration: none; }
-		.ft-nav a:hover { color: var(--pc-fg); }
-	</style>
 </Layout>

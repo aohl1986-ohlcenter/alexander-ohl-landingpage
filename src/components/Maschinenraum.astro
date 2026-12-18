@@ -51,12 +51,14 @@ const systeme = [
 	  desc: { de: 'Durchsucht öffentliche Ausschreibungen nach passenden Angeboten; eine Wache meldet verstummte Quellen.', en: 'Scans public listings for matching opportunities; a watchdog reports sources that go quiet.' } }
 ];
 
-const kopf = lang === 'de'
-	? { von: 'Quellen', system: 'Systeme', nach: 'Ergebnisse' }
-	: { von: 'Sources', system: 'Systems', nach: 'Results' };
+const ersteAuswahl = systeme[0];
+const anfangSichtbar = systeme.filter(s => !s.leer);
+const anfangLinks = new Set(anfangSichtbar.slice(0, Math.ceil(anfangSichtbar.length / 2)).map(s => s.id));
 
 const texte = {
 	de: {
+		leitstand: 'Schaltkreis-Leitstand', anzahl: 'aktiv / gesamt', protokoll: 'Protokoll anzeigen',
+		inspektor: { titel: 'Telemetrie-Inspektor', rhythmus: 'Rhythmus', zustand: 'Zustand', wann: 'Zeitpunkt', wert: 'Messwert' },
 		zustand: { aktiv: 'aktiv', teilweise: 'teilweise', bei_bedarf: 'bei Bedarf', pausiert: 'pausiert',
 			im_aufbau: 'im Aufbau', ueberfaellig: 'überfällig', fehler: 'Fehler', unbekannt: 'keine Daten' },
 		heute: 'heute', gestern: 'gestern', vorTagen: 'vor {n} Tagen', zuletzt: 'zuletzt {rel}', seit: 'seit {monat}',
@@ -86,6 +88,8 @@ const texte = {
 			warnN: ' · {w} brauchen Aufmerksamkeit', bad1: ' · 1 mit Fehler', badN: ' · {b} mit Fehler' }
 	},
 	en: {
+		leitstand: 'Circuit control panel', anzahl: 'running / total', protokoll: 'Show log',
+		inspektor: { titel: 'Telemetry inspector', rhythmus: 'Rhythm', zustand: 'Status', wann: 'When', wert: 'Reading' },
 		zustand: { aktiv: 'running', teilweise: 'partial', bei_bedarf: 'on demand', pausiert: 'paused',
 			im_aufbau: 'in development', ueberfaellig: 'overdue', fehler: 'failed', unbekannt: 'no data' },
 		heute: 'today', gestern: 'yesterday', vorTagen: '{n} days ago', zuletzt: 'last {rel}', seit: 'since {monat}',
@@ -128,44 +132,74 @@ const initialStand = lang === 'de'
 	<div class="mr-bar pc-mono" aria-hidden="true">
 		<span class="mr-dots"><i></i><i></i><i></i></span>alexander@ohl — {befehl}
 	</div>
-	<div class="mr-plan" aria-hidden="true" data-mr-plan>
-		<div class="mr-plan-kopf"><span>{kopf.von}</span><span>{kopf.system}</span><span>{kopf.nach}</span></div>
-		{systeme.map((s, i) => (
-			<div class="mr-lane" data-id={s.id} data-zustand="unbekannt" data-leer={s.leer} hidden={s.leer}
-				style={`--mr-t:${s.tempo}s;--mr-v:${((i * 0.37) % 1.9).toFixed(2)}s`}>
-				<span class="mr-von">{s.von[lang]}</span>
-				<span class="mr-draht mr-draht-a"><i></i></span>
-				<span class="mr-kasten">
-					<span class="mr-dot"></span>
-					<span class="mr-kname">{s.name[lang]}</span>
-					<svg class="mr-rad" viewBox="0 0 20 20" width="15" height="15"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2.83 2.83"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-				</span>
-				<span class="mr-draht mr-draht-b"><i></i></span>
-				<span class="mr-nach">{s.nach[lang]}</span>
-				{s.band && (
-					<span class="mr-band">
-						<span class="mr-band-spur"><i></i></span>
-						{s.band.map(b => <span class="mr-station" data-tor={b.tor}>{b[lang]}</span>)}
-					</span>
-				)}
+	<section class="mr-plan" aria-label={texte.leitstand} data-mr-plan>
+		<div class="mr-platine" style={`--mr-reihen:${anfangLinks.size};--mr-max-reihen:${Math.ceil(systeme.length / 2)};--mr-systeme:${systeme.length}`}>
+			<div class="mr-core-zone">
+				<div class="mr-core">
+					<div class="mr-core-anzeige">
+						<svg viewBox="0 0 120 120" width="112" height="112" fill="none" aria-hidden="true">
+							<g class="mr-core-ring">
+								<circle cx="60" cy="60" r="52" stroke="var(--pc-yellow)" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 6" />
+								<circle cx="60" cy="60" r="44" stroke="var(--pc-green)" stroke-opacity=".45" stroke-width="3" stroke-dasharray="4 8" />
+							</g>
+							<circle class="mr-core-ring mr-core-ring-innen" cx="60" cy="60" r="32" stroke="var(--pc-yellow)" stroke-width="2.5" stroke-dasharray="14 6" />
+						</svg>
+						<span class="mr-core-zahl" data-mr-anzahl>—</span>
+					</div>
+					<div><strong class="mr-core-name">PRAGMA ENGINE CORE</strong><p class="mr-core-label">{texte.anzahl}</p></div>
+				</div>
 			</div>
-		))}
-	</div>
-	<div class="mr-body">
-		<p class="mr-cmd" aria-hidden="true"><span class="mr-prompt">alexander@ohl</span>:~$ {befehl} status</p>
-		<ul class="mr-list">
-			{systeme.map(s => (
-				<li class="mr-row" data-id={s.id} data-zustand="unbekannt" data-leer={s.leer} hidden={s.leer}>
+			{systeme.map((s, i) => (
+				<button type="button" class="mr-karte" data-id={s.id} data-zustand="unbekannt" data-leer={s.leer} hidden={s.leer}
+					data-seite={anfangLinks.has(s.id) ? 'links' : 'rechts'} data-rhythmus={s.rhythmus[lang]} data-desc={s.desc[lang]}
+					aria-pressed={s === ersteAuswahl ? 'true' : 'false'} style={`--mr-t:${s.tempo}s;--mr-v:${((i * 0.37) % 1.9).toFixed(2)}s`}>
 					<span class="mr-dot" aria-hidden="true"></span>
-					<span class="mr-name">{s.name[lang]}</span>
-					<span class="mr-status"><span data-mr-zustand>—</span><span class="mr-wann" data-mr-wann></span></span>
-					<span class="mr-desc"><span class="mr-rhythmus">{s.rhythmus[lang]}</span> · {s.desc[lang]}</span>
-					<span class="mr-wert" data-mr-wert></span>
-				</li>
+					<span class="mr-ktext"><span class="mr-kname">{s.name[lang]}</span><span class="mr-route">{s.von[lang]} → {s.nach[lang]}</span></span>
+					<svg class="mr-rad" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true">
+						<circle cx="10" cy="10" r="7.2" stroke-width="3" stroke-dasharray="2.83 2.83"/><circle cx="10" cy="10" r="4.6" stroke-width="1.6"/>
+					</svg>
+					<span class="mr-takt" aria-hidden="true"><i></i><i></i><i></i></span>
+					<span class="mr-leiter" aria-hidden="true"></span>
+				</button>
 			))}
-		</ul>
-		<p class="mr-stand" data-mr-stand aria-live="polite">{initialStand}</p>
-	</div>
+		</div>
+		<div class="mr-inspektor">
+			<p class="mr-inspektor-titel">{texte.inspektor.titel}</p>
+			<div class="mr-inspektor-inhalt" aria-live="polite" aria-atomic="true">
+				<div><strong data-mr-info="name">{ersteAuswahl.name[lang]}</strong><p data-mr-info="desc">{ersteAuswahl.desc[lang]}</p></div>
+				<dl class="mr-inspektor-werte">
+					<div><dt>{texte.inspektor.rhythmus}</dt><dd data-mr-info="rhythmus">{ersteAuswahl.rhythmus[lang]}</dd></div>
+					<div><dt>{texte.inspektor.zustand}</dt><dd data-mr-info="zustand">{texte.zustand.unbekannt}</dd></div>
+					<div><dt>{texte.inspektor.wann}</dt><dd data-mr-info="wann">—</dd></div>
+					<div><dt>{texte.inspektor.wert}</dt><dd data-mr-info="wert">—</dd></div>
+				</dl>
+			</div>
+			{systeme.filter(s => s.band).map(s => (
+				<div class="mr-band" data-mr-band={s.id} data-zustand="unbekannt" data-ausgewaehlt="false">
+					<span class="mr-band-spur" aria-hidden="true"><i></i></span>
+					{s.band?.map(b => <span class="mr-station" data-tor={b.tor}>{b[lang]}</span>)}
+				</div>
+			))}
+		</div>
+	</section>
+	<details class="mr-protokoll">
+		<summary>{texte.protokoll}</summary>
+		<div class="mr-body">
+			<p class="mr-cmd" aria-hidden="true"><span class="mr-prompt">alexander@ohl</span>:~$ {befehl} status</p>
+			<ul class="mr-list">
+				{systeme.map(s => (
+					<li class="mr-row" data-id={s.id} data-zustand="unbekannt" data-leer={s.leer} hidden={s.leer}>
+						<span class="mr-dot" aria-hidden="true"></span>
+						<span class="mr-name">{s.name[lang]}</span>
+						<span class="mr-status"><span data-mr-zustand>—</span><span class="mr-wann" data-mr-wann></span></span>
+						<span class="mr-desc"><span class="mr-rhythmus">{s.rhythmus[lang]}</span> · {s.desc[lang]}</span>
+						<span class="mr-wert" data-mr-wert></span>
+					</li>
+				))}
+			</ul>
+			<p class="mr-stand" data-mr-stand aria-live="polite">{initialStand}</p>
+		</div>
+	</details>
 	<script type="application/json" data-mr-texte set:html={JSON.stringify(texte)} />
 </div>
 
@@ -220,9 +254,10 @@ const initialStand = lang === 'de'
 
 	function wert(s: Sys, T: any) {
 		const w = s.werte ?? {};
-		if (s.id === 'pagespeed-wache') return fuelle(w.mobil != null ? T.wert[s.id] : T.wert['pagespeed-wache-ohne'], w);
-		const tpl = T.wert[`${s.id}:${s.zustand}`] ?? (Object.keys(w).length ? T.wert[s.id] : undefined);
-		return tpl ? fuelle(tpl, w) : '';
+		const tpl: string | undefined = s.id === 'pagespeed-wache' && w.mobil == null
+			? T.wert['pagespeed-wache-ohne']
+			: T.wert[`${s.id}:${s.zustand}`] ?? T.wert[s.id];
+		return tpl && [...tpl.matchAll(/\{(\w+)\}/g)].every(([, k]) => w[k] != null) ? fuelle(tpl, w) : '';
 	}
 
 	function stand(iso: string, T: any) {
@@ -251,6 +286,43 @@ const initialStand = lang === 'de'
 		const lang = root.dataset.lang ?? 'de';
 		const T = JSON.parse(root.querySelector('[data-mr-texte]')?.textContent ?? '{}');
 		const standEl = root.querySelector('[data-mr-stand]');
+		const platine = root.querySelector<HTMLElement>('.mr-platine');
+		const karten = Array.from(root.querySelectorAll<HTMLButtonElement>('.mr-karte'));
+		const felder = root.querySelectorAll<HTMLElement>('[data-mr-info]');
+		const baender = root.querySelectorAll<HTMLElement>('[data-mr-band]');
+		const live = new Map<string, Sys>();
+		let auswahl = karten[0];
+
+		function zeige(karte: HTMLButtonElement) {
+			auswahl.setAttribute('aria-pressed', 'false');
+			auswahl = karte;
+			karte.setAttribute('aria-pressed', 'true');
+			const s = live.get(karte.dataset.id ?? '');
+			const zustand = s?.zustand ?? 'unbekannt';
+			const inhalt: Record<string, string | undefined> = {
+				name: karte.querySelector('.mr-kname')?.textContent ?? undefined,
+				desc: karte.dataset.desc,
+				rhythmus: karte.dataset.rhythmus,
+				zustand: T.zustand[zustand] ?? T.zustand.unbekannt,
+				wann: s && wann(s, T, lang),
+				wert: s && wert(s, T)
+			};
+			for (const feld of felder) {
+				const text = inhalt[feld.dataset.mrInfo ?? ''] || '—';
+				if (feld.textContent !== text) feld.textContent = text;
+			}
+			for (const band of baender) {
+				const aktiv = band.dataset.mrBand === karte.dataset.id;
+				band.dataset.ausgewaehlt = String(aktiv);
+				band.dataset.zustand = aktiv ? zustand : 'unbekannt';
+			}
+		}
+
+		platine?.addEventListener('click', event => {
+			const karte = (event.target as Element).closest<HTMLButtonElement>('.mr-karte');
+			if (karte && karte !== auswahl) zeige(karte);
+		});
+
 		let doc: { stand: string; systeme: Sys[] } | null = null;
 		try {
 			const r = await fetch('/api/maschinenraum', { headers: { Accept: 'application/json' } });
@@ -261,7 +333,8 @@ const initialStand = lang === 'de'
 			return;
 		}
 		for (const s of doc.systeme) {
-			// Jede ID gibt es zweimal: als Bahn im Schaltbild und als Zeile im Terminal.
+			live.set(s.id, s);
+			// Jede ID gibt es zweimal: als Karte auf der Platine und als Zeile im Terminal.
 			const teile = root.querySelectorAll<HTMLElement>(`[data-id="${CSS.escape(s.id)}"]`);
 			for (const el of teile) {
 				el.dataset.zustand = s.zustand;
@@ -276,6 +349,16 @@ const initialStand = lang === 'de'
 			if (wa) wa.textContent = wann(s, T, lang);
 			if (we) we.textContent = wert(s, T);
 		}
+		const sichtbar = karten.filter(karte => !karte.hidden);
+		const links = Math.ceil(sichtbar.length / 2);
+		platine?.style.setProperty('--mr-reihen', String(links));
+		sichtbar.forEach((karte, i) => { karte.dataset.seite = i < links ? 'links' : 'rechts'; });
+		const anzahl = root.querySelector('[data-mr-anzahl]');
+		if (anzahl && doc.systeme.length) {
+			const aktiv = sichtbar.filter(karte => karte.dataset.zustand === 'aktiv').length;
+			anzahl.textContent = `${aktiv}/${sichtbar.length}`;
+		}
+		zeige(auswahl);
 		if (standEl) standEl.textContent = stand(doc.stand, T);
 		footer(doc.systeme, T);
 	}
@@ -300,114 +383,169 @@ const initialStand = lang === 'de'
 	.mr-dots i:nth-child(2) { background: #febc2e; }
 	.mr-dots i:nth-child(3) { background: #28c840; }
 	.mr-body { padding: clamp(16px, 3vw, 26px); }
-	.mr-row[hidden], .mr-lane[hidden] { display: none; }
+	.mr-protokoll { border-top: 1px solid var(--pc-line); }
+	.mr-protokoll summary {
+		padding: 12px clamp(16px, 3vw, 26px);
+		color: var(--pc-fg-2);
+		font: 600 12px/1.5 var(--pc-font-mono);
+		cursor: pointer;
+	}
+	.mr-protokoll summary:focus-visible { outline-offset: -4px; }
+	.mr-row[hidden], .mr-karte[hidden] { display: none; }
 
-	/* ---------- Schaltbild: Quelle → System → Ergebnis ----------
-	   Bewegung folgt dem gemeldeten Zustand: Pakete und Zahnrad laufen nur bei
-	   "aktiv"/"teilweise"; pausierte und unbekannte Systeme stehen still. Nur
-	   Raster und Lichtband im Hintergrund laufen immer. */
 	.mr-plan {
-		--mr-farbe: var(--pc-fg-3);
-		position: relative; isolation: isolate; overflow: hidden;
+		position: relative;
+		contain: layout paint;
 		padding: clamp(14px, 2.6vw, 22px) clamp(16px, 3vw, 26px);
-		border-bottom: 1px solid var(--pc-line);
+		background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--pc-yellow) 8%, transparent), transparent 58%);
 	}
 	.mr-plan::before {
-		content: ''; position: absolute; inset: -32px; z-index: -1; opacity: 0.55;
+		content: ''; position: absolute; inset: -24px; z-index: -1;
 		background-image: linear-gradient(var(--pc-line) 1px, transparent 1px), linear-gradient(90deg, var(--pc-line) 1px, transparent 1px);
-		background-size: 32px 32px;
+		background-size: 24px 24px;
+		opacity: 0.5;
 		animation: mr-raster 16s linear infinite;
 	}
-	.mr-plan::after {
-		content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 28%; z-index: -1;
-		background: linear-gradient(90deg, transparent, rgba(255, 200, 41, 0.055), transparent);
-		animation: mr-licht 11s linear infinite;
-	}
-	@keyframes mr-raster { to { transform: translate(32px, 32px); } }
-	@keyframes mr-licht { from { transform: translateX(-110%); } to { transform: translateX(470%); } }
+	@keyframes mr-raster { to { transform: translate(24px, 24px); } }
+	@keyframes mr-dreh { to { transform: rotate(360deg); } }
 
-	.mr-plan-kopf, .mr-lane {
-		display: grid; align-items: center; column-gap: 10px;
-		grid-template-columns: minmax(0, 1fr) clamp(36px, 7vw, 96px) minmax(170px, 230px) clamp(36px, 7vw, 96px) minmax(0, 1fr);
+	.mr-platine {
+		--mr-kartenhoehe: 4.5rem;
+		--mr-zeilenabstand: 8px;
+		--mr-spalt: clamp(12px, 2vw, 22px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(138px, 19vw, 210px) minmax(0, 1fr);
+		grid-template-rows: repeat(var(--mr-reihen), var(--mr-kartenhoehe));
+		grid-auto-flow: column;
+		gap: var(--mr-zeilenabstand) var(--mr-spalt);
+		align-content: center;
+		min-block-size: calc(var(--mr-max-reihen) * (var(--mr-kartenhoehe) + var(--mr-zeilenabstand)) - var(--mr-zeilenabstand));
 	}
-	.mr-plan-kopf {
-		font-family: var(--pc-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-		color: var(--pc-fg-3); margin-bottom: 8px;
+	.mr-core-zone {
+		grid-area: 1 / 2 / -1;
+		display: grid;
+		align-items: center;
+		border-inline: 1px solid var(--pc-line-2);
 	}
-	.mr-plan-kopf span:nth-child(1) { text-align: right; }
-	.mr-plan-kopf span:nth-child(2) { grid-column: 3; text-align: center; }
-	.mr-plan-kopf span:nth-child(3) { grid-column: 5; }
-	.mr-lane {
-		grid-template-areas: "von da kasten db nach" ". band band band .";
-		padding: 5px 0;
+	.mr-core {
+		position: relative;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+		margin-inline: 8px;
+		padding: 12px 8px;
+		border: 1px solid color-mix(in srgb, var(--pc-yellow) 35%, transparent);
+		border-radius: var(--pc-r-lg);
+		background: radial-gradient(circle, color-mix(in srgb, var(--pc-yellow) 12%, var(--pc-navy-900)), var(--pc-navy-900) 76%);
+		text-align: center;
 	}
-	.mr-von, .mr-nach { font-size: 12.5px; line-height: 1.3; color: var(--pc-fg-2); }
-	.mr-von { grid-area: von; text-align: right; }
-	.mr-nach { grid-area: nach; color: var(--pc-fg); }
+	.mr-core::before, .mr-core::after {
+		content: ''; position: absolute; inset-block-start: 50%; width: 9px; height: 1px;
+		background: var(--pc-line-2);
+	}
+	.mr-core::before { inset-inline-end: 100%; }
+	.mr-core::after { inset-inline-start: 100%; }
+	.mr-core-anzeige { display: grid; place-items: center; inline-size: clamp(84px, 12vw, 112px); aspect-ratio: 1; }
+	.mr-core-anzeige > * { grid-area: 1 / 1; }
+	.mr-core-anzeige svg { width: 100%; height: auto; }
+	.mr-core-zahl, .mr-core-name { font-family: var(--pc-font-mono); }
+	.mr-core-zahl { font-size: clamp(13px, 1.6vw, 16px); font-weight: 800; }
+	.mr-core-name { display: block; color: var(--pc-yellow); font-size: 11px; line-height: 1.3; }
+	.mr-core-label { color: var(--pc-fg-2); font-size: 12px; }
+	.mr-core-ring { transform-origin: center; animation: mr-dreh 16s linear infinite; }
+	.mr-core-ring-innen { animation-duration: 10s; animation-direction: reverse; }
 
-	.mr-draht { position: relative; height: 1px; background: var(--pc-line-2); }
-	.mr-draht-a { grid-area: da; }
-	.mr-draht-b { grid-area: db; }
-	.mr-draht::after {
-		content: ''; position: absolute; right: -1px; top: -3px;
-		border-left: 5px solid var(--pc-fg-3); border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+	.mr-karte {
+		--mr-farbe: var(--pc-fg-3);
+		position: relative;
+		grid-column: 1;
+		display: grid;
+		grid-template-columns: 10px minmax(0, 1fr) 15px 13px;
+		align-items: center; gap: 7px;
+		min-width: 0;
+		padding: 8px 9px;
+		border: 1px solid var(--pc-line-2);
+		border-inline-start-width: 3px;
+		border-radius: var(--pc-r-md);
+		background: var(--pc-navy-900); color: var(--pc-fg);
+		text-align: start; cursor: pointer;
 	}
-	.mr-draht i { position: absolute; inset: -1px 0; overflow: hidden; }
-	.mr-draht i::after {
-		content: ''; position: absolute; inset: 0; opacity: 0;
-		background: linear-gradient(90deg, transparent calc(100% - 28px), var(--mr-farbe));
-		transform: translateX(-100%);
+	.mr-karte[data-seite="rechts"] { grid-column: 3; }
+	.mr-karte[data-zustand="aktiv"] { --mr-farbe: var(--pc-green); }
+	.mr-karte:is([data-zustand="teilweise"], [data-zustand="ueberfaellig"]) { --mr-farbe: var(--pc-orange); }
+	.mr-karte[data-zustand="bei_bedarf"] { --mr-farbe: var(--pc-blue); }
+	.mr-karte[data-zustand="fehler"] { --mr-farbe: var(--mr-red); }
+	.mr-karte:is([data-zustand="aktiv"], [data-zustand="teilweise"], [data-zustand="ueberfaellig"], [data-zustand="bei_bedarf"], [data-zustand="fehler"]) {
+		border-inline-start-color: var(--mr-farbe);
+	}
+	.mr-karte:is([data-zustand="pausiert"], [data-zustand="im_aufbau"]) { border-style: dashed; }
+	.mr-karte:is(:hover, [aria-pressed="true"]) { border-color: var(--pc-yellow); }
+	.mr-karte[aria-pressed="true"] { background: var(--pc-navy-800); }
+	.mr-karte .mr-dot { grid-area: auto; }
+	.mr-kname, .mr-route { display: block; overflow-wrap: anywhere; }
+	.mr-kname { font: 700 12px/1.25 var(--pc-font-mono); }
+	.mr-route { margin-top: 3px; color: var(--pc-fg-3); font-size: 11px; line-height: 1.25; }
+	.mr-rad { color: var(--mr-farbe); }
+	.mr-takt { display: flex; align-items: end; gap: 2px; height: 14px; }
+	.mr-takt i {
+		width: 3px; height: 100%; border-radius: 1px; background: var(--mr-farbe);
+		transform-origin: bottom; transform: scaleY(0.25);
+	}
+
+	.mr-leiter {
+		position: absolute; inset-inline-start: calc(100% + 1px); inset-block-start: 50%;
+		width: var(--mr-spalt); height: 2px; overflow: hidden; background: var(--pc-line-2);
+		pointer-events: none;
+	}
+	.mr-karte[data-seite="rechts"] .mr-leiter {
+		inset-inline-start: auto; inset-inline-end: calc(100% + 3px);
+		transform: scaleX(-1);
+	}
+	.mr-leiter::after {
+		content: ''; position: absolute; inset: 0;
+		background: linear-gradient(90deg, transparent 25%, var(--mr-farbe));
+		opacity: 0;
 	}
 	@keyframes mr-puls {
-		0% { transform: translateX(-100%); opacity: 1; }
-		55% { transform: translateX(0); opacity: 1; }
-		60%, 100% { transform: translateX(0); opacity: 0; }
+		0% { transform: translateX(-100%); opacity: 0; }
+		18% { opacity: 1; }
+		65%, 100% { transform: translateX(100%); opacity: 0; }
 	}
-
-	.mr-kasten {
-		grid-area: kasten; display: flex; align-items: center; gap: 9px; min-width: 0;
-		padding: 7px 10px; border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-sm);
-		background: var(--pc-navy-800);
-		font-family: var(--pc-font-mono); font-size: 12.5px; font-weight: 600; color: var(--pc-fg);
-	}
-	.mr-kasten .mr-dot { flex: none; }
-	.mr-kname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.mr-rad { flex: none; color: var(--pc-fg-3); opacity: 0.7; }
-	@keyframes mr-dreh { to { transform: rotate(360deg); } }
-	@keyframes mr-alarm { 50% { border-color: transparent; } }
-
-	.mr-lane[data-zustand="aktiv"] { --mr-farbe: var(--pc-green); }
-	.mr-lane[data-zustand="teilweise"], .mr-lane[data-zustand="ueberfaellig"] { --mr-farbe: var(--pc-orange); }
-	.mr-lane[data-zustand="fehler"] { --mr-farbe: var(--mr-red); }
-	.mr-lane[data-zustand="aktiv"] .mr-kasten { border-color: rgba(74, 222, 128, 0.38); }
-	.mr-lane[data-zustand="teilweise"] .mr-kasten, .mr-lane[data-zustand="ueberfaellig"] .mr-kasten { border-color: rgba(255, 157, 47, 0.45); }
-	.mr-lane[data-zustand="fehler"] .mr-kasten { border-color: var(--mr-red); animation: mr-alarm 1.4s steps(1) infinite; }
-	.mr-lane:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-draht i::after {
+	@keyframes mr-takt { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+	.mr-karte:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-leiter::after {
 		animation: mr-puls var(--mr-t) linear var(--mr-v) infinite;
 	}
-	.mr-lane:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-draht-b i::after {
-		animation-delay: calc(var(--mr-v) + var(--mr-t) * 0.55);
-	}
-	.mr-lane:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-rad {
-		color: var(--mr-farbe); opacity: 1;
+	.mr-karte:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-rad {
 		animation: mr-dreh calc(var(--mr-t) * 2.4) linear infinite;
 	}
-	.mr-lane:is([data-zustand="pausiert"], [data-zustand="im_aufbau"], [data-zustand="unbekannt"]) .mr-kasten {
-		border-style: dashed; color: var(--pc-fg-2);
+	.mr-karte:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-takt i {
+		animation: mr-takt calc(var(--mr-t) * 0.4) ease-in-out var(--mr-takt-v, 0s) infinite;
 	}
-	.mr-lane:is([data-zustand="pausiert"], [data-zustand="im_aufbau"], [data-zustand="unbekannt"]) .mr-draht {
-		background: repeating-linear-gradient(90deg, var(--pc-line-2) 0 4px, transparent 4px 8px);
-	}
-	.mr-lane:is([data-zustand="pausiert"], [data-zustand="im_aufbau"], [data-zustand="unbekannt"]) :is(.mr-von, .mr-nach) {
-		color: var(--pc-fg-3);
-	}
+	.mr-takt i:nth-child(2) { --mr-takt-v: 0.2s; }
+	.mr-takt i:nth-child(3) { --mr-takt-v: 0.45s; }
 
-	/* Förderband der Content-Fabrik: Das Paket wartet an der Freigabe. */
-	.mr-band {
-		grid-area: band; position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
-		margin: 7px 0 2px; padding-top: 12px;
-		font-family: var(--pc-font-mono); font-size: 10.5px; color: var(--pc-fg-3); text-align: center;
+	.mr-inspektor {
+		margin-top: 14px; padding: 12px clamp(10px, 2vw, 16px);
+		border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-md);
+		background: var(--pc-navy-900);
 	}
+	.mr-inspektor-titel { font: 600 11px/1.5 var(--pc-font-mono); color: var(--pc-fg-3); margin-bottom: 5px; }
+	.mr-inspektor-inhalt {
+		display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 12px; align-items: start; min-block-size: 7rem;
+		font-size: 13px; line-height: 1.4; color: var(--pc-fg-2); overflow-wrap: anywhere;
+	}
+	.mr-inspektor-inhalt strong { display: block; font-family: var(--pc-font-mono); color: var(--pc-yellow); margin-bottom: 3px; }
+	.mr-inspektor-werte { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 12px; }
+	.mr-inspektor-werte dt { font-size: 11px; color: var(--pc-fg-3); }
+	.mr-inspektor-werte dd { color: var(--pc-fg); }
+
+	/* Das Paket hält an der Freigabe. Der Platz bleibt bei einem Kartenwechsel reserviert. */
+	.mr-band {
+		position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+		padding-top: 12px;
+		font: 10.5px/1.4 var(--pc-font-mono);
+		color: var(--pc-fg-3); text-align: center; overflow-wrap: anywhere;
+	}
+	.mr-band[data-ausgewaehlt="false"] { visibility: hidden; }
 	.mr-band-spur { position: absolute; top: 4px; left: 12.5%; right: 12.5%; height: 1px; background: var(--pc-line-2); }
 	.mr-band-spur i { position: absolute; inset: 0; }
 	.mr-band-spur i::after {
@@ -416,7 +554,7 @@ const initialStand = lang === 'de'
 	}
 	.mr-station { position: relative; }
 	.mr-station::before {
-		content: ''; position: absolute; top: -11px; left: 50%; width: 5px; height: 5px; margin-left: -3.5px;
+		content: ''; position: absolute; top: -11px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px;
 		border-radius: 50%; background: var(--pc-navy-900); border: 1px solid var(--pc-fg-3);
 	}
 	.mr-station[data-tor] { color: var(--pc-yellow-soft); }
@@ -428,14 +566,17 @@ const initialStand = lang === 'de'
 		90%, 100% { transform: translateX(100%); }
 	}
 	@keyframes mr-paket { 0%, 100% { opacity: 0; } 5%, 93% { opacity: 1; } }
-	.mr-lane[data-zustand="aktiv"] .mr-band-spur i { animation: mr-band 8s var(--pc-ease) infinite; }
-	.mr-lane[data-zustand="aktiv"] .mr-band-spur i::after { animation: mr-paket 8s linear infinite; }
+	.mr-band[data-ausgewaehlt="true"]:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-band-spur i {
+		animation: mr-band 8s var(--pc-ease) infinite;
+	}
+	.mr-band[data-ausgewaehlt="true"]:is([data-zustand="aktiv"], [data-zustand="teilweise"]) .mr-band-spur i::after {
+		animation: mr-paket 8s linear infinite;
+	}
 
-	/* Außerhalb des Bildes und bei reduzierter Bewegung steht alles. */
-	.mr:not(.mr-laeuft) .mr-plan::before, .mr:not(.mr-laeuft) .mr-plan::after,
+	.mr:not(.mr-laeuft) .mr-plan::before,
 	.mr:not(.mr-laeuft) .mr-plan *, .mr:not(.mr-laeuft) .mr-plan *::after { animation-play-state: paused; }
 	@media (prefers-reduced-motion: reduce) {
-		.mr-plan::before, .mr-plan::after, .mr-plan *, .mr-plan *::after { animation: none !important; }
+		.mr-plan::before, .mr-plan *, .mr-plan *::after { animation: none !important; }
 	}
 	/* Eigene Mono-Angabe statt .pc-mono: die setzt Versalien, hier sollen
 	   IDs und Werte wie im Terminal klein und lesbar bleiben. */
@@ -481,16 +622,22 @@ const initialStand = lang === 'de'
 
 	.mr-stand { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--pc-line); font-size: 12px; color: var(--pc-fg-3); }
 
-	/* Schmal: eine Zeile je System (System → Ergebnis), die Quelle steht unten in der Liste. */
 	@media (max-width: 720px) {
-		.mr-plan-kopf, .mr-von, .mr-draht-b, .mr-rad { display: none; }
-		.mr-lane {
-			grid-template-columns: minmax(0, auto) minmax(18px, 1fr) auto;
-			grid-template-areas: "kasten da nach" "band band band";
-			padding: 4px 0;
+		.mr-platine {
+			--mr-corehoehe: 5.25rem;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: var(--mr-corehoehe);
+			grid-auto-rows: var(--mr-kartenhoehe);
+			grid-auto-flow: row;
+			align-content: start;
+			min-block-size: calc(var(--mr-corehoehe) + var(--mr-systeme) * (var(--mr-kartenhoehe) + var(--mr-zeilenabstand)));
 		}
-		.mr-kasten { font-size: 11.5px; padding: 6px 9px; }
-		.mr-nach { font-size: 12px; }
+		.mr-core-zone { grid-area: 1 / 1; border: 0; align-items: stretch; }
+		.mr-core { flex-direction: row; justify-content: start; margin: 0; padding: 8px 12px; text-align: start; }
+		.mr-core-anzeige { inline-size: 64px; flex: none; }
+		.mr-core::before, .mr-core::after, .mr-leiter { display: none; }
+		.mr-karte, .mr-karte[data-seite="rechts"] { grid-column: 1; }
+		.mr-inspektor-inhalt { grid-template-columns: minmax(0, 1fr); min-block-size: 11rem; }
 	}
 	@media (max-width: 640px) {
 		.mr-row {

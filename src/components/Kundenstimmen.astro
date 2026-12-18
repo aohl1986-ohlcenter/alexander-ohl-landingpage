@@ -1,5 +1,5 @@
 ---
-// Kundenstimmen im Abschnitt Referenzen (23.10.2026).
+// Kundenstimmen (23.10.2026).
 // Quelle: Repo pragma-code-website — src/data/reviews-data.js (IDs kuehltau, esen),
 // EN-Fassungen aus public/assets/i18n/reviews-en.json; ImkerPur aus der
 // Videobewertung vom 16.09.2026 (CaseStudyImkerpurKundenstimme.astro, Freigabe für
@@ -57,63 +57,67 @@ const t = {
 }[lang];
 ---
 
-<div class="kv">
-	<h3 class="kv-title">{t.title}</h3>
-	<div class="kv-grid">
-		{stimmen.map(s => (
-			<figure class:list={['kv-card', 'reveal', { 'kv-featured': s.featured }]}>
-				<blockquote class="kv-quote" cite={s.video?.[lang] ?? s.url}>
-					<p>{t.open}{s.quote[lang]}{t.close}</p>
-				</blockquote>
-				<figcaption class="kv-cap">
-					<span class="kv-person">{s.person}</span>
-					<span class="kv-role">{s.role[lang]}, <a href={s.url} target="_blank" rel="noopener">{s.company}</a></span>
-					<span class="kv-date">{s.date[lang]}</span>
-				</figcaption>
-				{s.video && <a class="kv-video" href={s.video[lang]} target="_blank" rel="noopener">{t.video}</a>}
-			</figure>
-		))}
+<section class="sec-paper" aria-labelledby="testimonials-title">
+	<div class="pc-container">
+		<h2 class="kv-title" id="testimonials-title">{t.title}</h2>
+		<div class="kv-grid">
+			{stimmen.map(s => (
+				<figure class:list={['kv-card', { 'kv-featured': s.featured }]}>
+					<blockquote class="kv-quote" cite={s.video?.[lang] ?? s.url}>
+						<p>{t.open}{s.quote[lang]}{t.close}</p>
+					</blockquote>
+					<figcaption class="kv-cap">
+						<div>
+							<span class="kv-person">{s.person}</span>
+							<span class="kv-role">{s.role[lang]}, <a href={s.url} target="_blank" rel="noopener">{s.company}</a></span>
+							<span class="kv-date">{s.date[lang]}</span>
+						</div>
+						{s.video && <a class="kv-video" href={s.video[lang]} target="_blank" rel="noopener">{t.video}</a>}
+					</figcaption>
+				</figure>
+			))}
+		</div>
+		<p class="kv-note">{t.note}</p>
 	</div>
-	<p class="kv-note">{t.note}</p>
-</div>
+</section>
 
 <style>
-	.kv { margin-top: clamp(44px, 6vw, 72px); }
-	.kv-title { font-size: clamp(20px, 2.4vw, 26px); font-weight: 800; letter-spacing: -0.01em; margin-bottom: clamp(18px, 3vw, 28px); }
-	.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-	.kv-card {
-		position: relative; margin: 0; display: flex; flex-direction: column; gap: 18px;
-		background: var(--pc-navy-700); border: 1px solid var(--pc-line);
-		border-radius: var(--pc-r-lg); padding: 26px 26px 24px;
+	.sec-paper {
+		--paper: #f5f4ee;
+		--ink: var(--pc-navy-800);
+		--ink-muted: color-mix(in srgb, var(--ink) 74%, var(--paper));
+		--ink-line: color-mix(in srgb, var(--ink) 18%, var(--paper));
+		padding: clamp(56px, 7.5vw, 96px) 0;
+		background: var(--paper); color: var(--ink);
 	}
-	/* Großes Anführungszeichen als Schmuck, für Screenreader unsichtbar */
-	.kv-card::before {
-		content: '“'; content: '“' / ''; position: absolute; top: 6px; right: 20px;
-		font-size: 72px; line-height: 1; font-weight: 800; color: var(--pc-yellow); opacity: 0.18;
-		pointer-events: none;
+	.kv-title {
+		font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; letter-spacing: -.025em;
+		line-height: 1.16; margin-bottom: clamp(24px, 4vw, 38px);
 	}
-	.kv-featured { grid-column: 1 / -1; border-color: rgba(255, 200, 41, 0.3); }
-	.kv-quote { margin: 0; }
-	.kv-quote p { font-size: 15.5px; line-height: 1.65; color: var(--pc-fg); }
-	.kv-featured .kv-quote p { font-size: clamp(16.5px, 1.8vw, 19px); line-height: 1.6; max-width: 78ch; }
-	.kv-cap { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
-	.kv-person { font-weight: 800; font-size: 15px; color: var(--pc-fg); }
-	.kv-role { font-size: 13.5px; color: var(--pc-fg-2); }
-	.kv-role a { color: var(--pc-yellow); text-decoration: none; border-bottom: 1px solid rgba(255, 200, 41, 0.35); }
-	.kv-role a:hover { border-bottom-color: var(--pc-yellow); }
-	.kv-date { font-family: var(--pc-font-mono); font-size: 12px; color: var(--pc-fg-3); margin-top: 4px; }
+	.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+	.kv-card { padding-top: 24px; border-top: 1px solid var(--ink-line); }
+	.kv-featured {
+		grid-column: 1 / -1; border: 0; border-left: 3px solid var(--ink);
+		padding: 0 0 0 clamp(18px, 3vw, 32px); margin-bottom: 32px;
+	}
+	.kv-quote p { font-size: 15.5px; line-height: 1.65; }
+	.kv-featured .kv-quote p { font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; line-height: 1.5; max-width: 66ch; }
+	.kv-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+	.kv-cap span { display: block; }
+	.kv-person { font-weight: 800; font-size: 15px; }
+	.kv-role { font-size: 13.5px; color: var(--ink-muted); }
+	.kv-role a { color: var(--ink); font-weight: 700; text-underline-offset: 2px; }
+	.kv-date { font: 12px var(--pc-font-mono); color: var(--ink-muted); margin-top: 4px; }
 	.kv-video {
-		align-self: flex-start; font-size: 14px; font-weight: 700; color: var(--pc-navy-900);
-		background: var(--pc-yellow); padding: 9px 16px; border-radius: var(--pc-r-md); text-decoration: none;
-		transition: background var(--pc-fast) var(--pc-ease);
+		font-size: 13.5px; font-weight: 700; color: var(--paper); background: var(--ink);
+		padding: 9px 16px; border-radius: var(--pc-r-md); text-decoration: none;
 	}
-	.kv-video:hover { background: var(--pc-yellow-soft); }
-	.kv-note { margin-top: 18px; font-size: 13px; color: var(--pc-fg-3); max-width: 80ch; }
+	.kv-video:hover { text-decoration: underline; }
+	a:focus-visible { outline-color: var(--ink); }
+	.kv-note { margin-top: 24px; font-size: 13px; color: var(--ink-muted); max-width: 80ch; }
 
 	@media (max-width: 720px) {
-		.kv-grid { grid-template-columns: 1fr; }
-		.kv-card { padding: 22px 20px 20px; }
-		/* Auf schmalen Karten läge das Zeichen über der ersten Zeile */
-		.kv-card::before { display: none; }
+		.kv-grid { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+		.kv-featured { margin-bottom: 0; }
 	}
 </style>
