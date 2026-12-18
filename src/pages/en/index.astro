@@ -334,12 +334,12 @@ const personSchema = {
 					</div>
 					<div class="expertise-panels">
 						{expertise.map((item, i) => (
-							<article class="expertise-panel" id={`expertise-panel-${i}`}>
+							<div class="expertise-panel" id={`expertise-panel-${i}`}>
 								<h3>{item.title}</h3>
 								<p>{item.desc}</p>
 								<div class="card-chips">{item.chips.map(chip => <span>{chip}</span>)}</div>
 								<a class="card-cta" href={item.url} target="_blank" rel="noopener noreferrer">See this service at Pragma-Code <span aria-hidden="true">↗</span></a>
-							</article>
+							</div>
 						))}
 					</div>
 				</div>
