@@ -14,6 +14,12 @@
 	}
 	.hd-logo .prompt { color: var(--pc-yellow); }
 	.hd-logo .tilde { color: var(--pc-fg-2); }
+	.hd-logo .caret {
+		display: inline-block; width: 8px; height: 16px; margin-left: 5px; background: var(--pc-green);
+		animation: blink 1.2s steps(1) infinite;
+	}
+	@keyframes blink { 50% { opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .hd-logo .caret { animation: none; } }
 	.hd-dot, .avail-dot, .live-dot {
 		flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pc-green);
 	}
