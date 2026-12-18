@@ -1,5 +1,5 @@
 ---
-// src/components/CareerChapters.astro — Werdegang in Kapiteln, je Kapitel echte Fotos aus der Zeit.
+// src/components/CareerChapters.astro — Werdegang in Kapiteln mit Fotos und gekennzeichneten Illustrationen.
 // Fotos liegen als WebP (480/960 px, ohne EXIF) unter public/assets/werdegang/,
 // Dateiname ohne Breiten-Suffix in `file`. Nur Belichtung und Farbstich korrigiert, keine KI-Retusche.
 
@@ -9,6 +9,8 @@ export interface CareerPhoto {
 	height: number;
 	alt: string;
 	caption: string;
+	/** Bilddatei unter public/assets/illustrationen/. */
+	illustration?: boolean;
 	/** object-position für den Bildausschnitt, z. B. '50% 30%' */
 	position?: string;
 }
@@ -26,17 +28,17 @@ export interface CareerChapter {
 
 interface Props {
 	chapters: CareerChapter[];
-	labels: { chapter: string; missing: string; enlarge: string; close: string };
+	labels: { chapter: string; missing?: string; enlarge: string; close: string };
 }
 
 const { chapters, labels } = Astro.props;
-const base = '/assets/werdegang/';
 const showMissing = import.meta.env.DEV;
 ---
 
 <div class="cc">
 	{chapters.map((ch, i) => {
-		const hasMedia = ch.photos.length > 0 || (showMissing && !!ch.missing);
+		const missing = showMissing && labels.missing && ch.missing;
+		const hasMedia = ch.photos.length > 0 || !!missing;
 		return (
 			<section
 				class:list={['cc-ch', 'reveal', { 'cc-flip': i % 2 === 1, 'cc-solo': !hasMedia }]}
@@ -66,35 +68,38 @@ const showMissing = import.meta.env.DEV;
 
 				{hasMedia && (
 					<div class="cc-media">
-						{ch.photos.map((p, k) => (
-							<figure class:list={['cc-print', k === 0 ? 'cc-main' : 'cc-small']}>
-								<button
-									type="button"
-									class="cc-zoom"
-									data-full={`${base}${p.file}-960.webp`}
-									data-alt={p.alt}
-									data-caption={p.caption}
-									aria-label={`${labels.enlarge}: ${p.caption}`}
-								>
-									<img
-										src={`${base}${p.file}-480.webp`}
-										srcset={`${base}${p.file}-480.webp 480w, ${base}${p.file}-960.webp 960w`}
-										sizes={k === 0 ? '(max-width: 860px) 92vw, 440px' : '(max-width: 860px) 45vw, 210px'}
-										alt={p.alt}
-										width={p.width}
-										height={p.height}
-										loading="lazy"
-										decoding="async"
-										style={p.position ? `object-position: ${p.position}` : undefined}
-									/>
-								</button>
-								<figcaption>{p.caption}</figcaption>
-							</figure>
-						))}
-						{showMissing && ch.missing && (
+						{ch.photos.map((p, k) => {
+							const path = `/assets/${p.illustration ? 'illustrationen' : 'werdegang'}/${p.file}`;
+							return (
+								<figure class:list={['cc-print', k === 0 ? 'cc-main' : 'cc-small', { 'cc-illustration': p.illustration }]}>
+									<button
+										type="button"
+										class="cc-zoom"
+										data-full={`${path}-960.webp`}
+										data-alt={p.alt}
+										data-caption={p.caption}
+										aria-label={`${labels.enlarge}: ${p.caption}`}
+									>
+										<img
+											src={`${path}-480.webp`}
+											srcset={`${path}-480.webp 480w, ${path}-960.webp 960w`}
+											sizes={k === 0 ? '(max-width: 860px) 92vw, 440px' : '(max-width: 860px) 45vw, 210px'}
+											alt={p.alt}
+											width={p.width}
+											height={p.height}
+											loading="lazy"
+											decoding="async"
+											style={p.position ? `object-position: ${p.position}` : undefined}
+										/>
+									</button>
+									<figcaption>{p.caption}</figcaption>
+								</figure>
+							);
+						})}
+						{missing && (
 							<div class:list={['cc-missing', { 'cc-missing-only': ch.photos.length === 0 }]}>
 								<span class="pc-mono">{labels.missing}</span>
-								<p>{ch.missing}</p>
+								<p>{missing}</p>
 							</div>
 						)}
 					</div>
@@ -166,7 +171,7 @@ const showMissing = import.meta.env.DEV;
 	.cc-print:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55); }
 	.cc-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 	.cc-print img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1px; }
-	.cc-small img { aspect-ratio: 1 / 1; }
+	.cc-small:not(.cc-illustration) img { aspect-ratio: 1 / 1; }
 	.cc-print figcaption {
 		font-family: var(--pc-font-mono); font-size: 11.5px; line-height: 1.4;
 		color: var(--pc-navy-800); margin-top: 9px; letter-spacing: 0.01em;

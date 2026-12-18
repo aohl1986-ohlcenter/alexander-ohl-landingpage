@@ -93,8 +93,8 @@ const careerChapters: CareerChapter[] = [
 		text: 'From the server room to the control cabinet and back — while earning the Abitur at evening school.',
 		photos: [
 			{ file: 'alexander-ohl-technik-2010-schaltschrank', width: 960, height: 720, alt: 'Alexander Ohl in 2010 as an automation electronics technician at EST, working on a control cabinet', caption: 'November 2010 · at the control cabinet at EST' },
+			{ file: 'it-schulungsraum-2012', illustration: true, width: 960, height: 720, alt: 'Illustration of an IT training room with rows of PCs and a server rack (2012), not an original photograph', caption: 'Illustration · IT training room with 20 PCs, 2012' },
 		],
-		missing: 'The IT training room of the Jewish Community (2012) — no people in the picture, and only with the community’s consent.',
 		items: stationsBetween(2009, 2012),
 	},
 	{
@@ -131,7 +131,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '8 min read',
 		year: '2026',
 		title: 'GEO Instead of SEO: The Masterplan for Brand Visibility in ChatGPT, Claude & Gemini',
-		desc: 'How AI answer engines drive purchasing decisions and how brands secure top citations through Entity SEO, Schema markup, and llms.txt.',
+		desc: 'How AI search shapes buying decisions — and what entity SEO, structured data and llms.txt have to do with whether your brand gets cited.',
 		url: 'https://www.pragma-code.de/en/blog-geo-over-seo-masterplan-ai-visibility'
 	},
 	{
@@ -139,7 +139,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '6 min read',
 		year: '2026',
 		title: 'Agentic AI Workflows 2026: How SMEs Automate Business Logic with n8n',
-		desc: 'The shift from simple chatbots to autonomous multi-agent pipelines: securely orchestrating business routine workflows for SMEs.',
+		desc: 'From a simple chatbot to a pipeline of several AI agents: how SMEs can automate routine work safely with n8n.',
 		url: 'https://www.pragma-code.de/en/blog-agentic-ai-workflows-2026'
 	},
 	{
@@ -147,7 +147,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '7 min read',
 		year: '2026',
 		title: 'Make or Buy 2026: When Custom Code with Next.js & Astro Outperforms SaaS',
-		desc: 'Avoiding SaaS subscription traps: when tailored frontend systems deliver a positive ROI within just a few months.',
+		desc: 'SaaS subscription or your own lean code: how to tell when a custom frontend built with Next.js and Astro pays off.',
 		url: 'https://www.pragma-code.de/en/blog-make-or-buy-2026-n8n-nextjs'
 	}
 ];
@@ -430,7 +430,7 @@ const personSchema = {
 				<p class="sec-lede">From the frigate "Bayern" through hands-on system administration and agency leadership to independent IT engineering — each milestone sharpened the deep architectural thinking behind every project.</p>
 				<CareerChapters
 					chapters={careerChapters}
-					labels={{ chapter: 'Chapter', missing: 'Photo wanted', enlarge: 'Enlarge photo', close: 'Close' }}
+					labels={{ chapter: 'Chapter', enlarge: 'Enlarge image', close: 'Close' }}
 				/>
 				<div class="edu reveal">
 					<div class="edu-label pc-mono">Further education</div>
@@ -514,9 +514,14 @@ const personSchema = {
 
 	<!-- FOOTER -->
 	<footer class="ft" data-chat-fab-hide>
-		<div class="pc-container ft-social-row" id="pragma-code-social">
-			<a class="ft-status" href="#engine-room" data-mr-footer><span class="live-dot"></span><span data-mr-footer-text>View system status</span></a>
-			<nav class="ft-social" aria-label="Profiles">
+		<div class="pc-container ft-columns" id="pragma-code-social">
+			<div class="ft-about">
+				<p class="ft-logo pc-mono">alexander@ohl:~$</p>
+				<p class="ft-role">AI Automation Engineer &amp; Full-Stack Developer</p>
+				<a class="ft-status" href="#engine-room" data-mr-footer><span class="live-dot"></span><span data-mr-footer-text>View system status</span></a>
+			</div>
+			<nav class="ft-link-grid" aria-label="Profiles">
+				<h3 class="ft-heading pc-mono">Profiles</h3>
 				<a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
 				<a href="https://www.xing.com/profile/AlexanderOhl_PragmaCode" target="_blank" rel="noopener noreferrer">Xing</a>
 				<a href="https://github.com/aohl1986-ohlcenter" target="_blank" rel="noopener noreferrer">GitHub</a>

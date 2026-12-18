@@ -18,7 +18,6 @@
 		display: inline-block; width: 8px; height: 16px; margin-left: 5px; background: var(--pc-green);
 		animation: blink 1.2s steps(1) infinite;
 	}
-	@keyframes blink { 50% { opacity: 0; } }
 	@media (prefers-reduced-motion: reduce) { .hd-logo .caret { animation: none; } }
 	.hd-dot, .avail-dot, .live-dot {
 		flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pc-green);
@@ -422,11 +421,25 @@
 
 	/* Footer */
 	.ft { border-top: 1px solid var(--pc-line); padding: 28px 0 32px; background: var(--pc-navy-900); }
-	.ft-social-row {
-		display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center;
-		justify-content: space-between; padding-bottom: 20px; margin-bottom: 20px;
-		border-bottom: 1px solid var(--pc-line);
+	.ft-columns {
+		display: grid; gap: 24px 28px; align-items: start;
 	}
+	.ft-about { display: grid; justify-items: start; gap: 8px; }
+	.ft-logo { color: var(--pc-yellow); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+	.ft-role { color: var(--pc-fg-2); font-size: 13px; }
+	.ft-link-grid {
+		display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+	}
+	.ft-heading {
+		grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--pc-fg-2);
+		letter-spacing: 0; text-transform: none;
+	}
+	.ft-link-grid a {
+		display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+		font-family: var(--pc-font-mono); font-size: 12px; text-decoration: none;
+		color: var(--pc-fg-2); border: 1px solid var(--pc-line-2); border-radius: var(--pc-r-pill);
+	}
+	.ft-link-grid a:hover { border-color: var(--pc-yellow); color: var(--pc-yellow); }
 	/* Systemstatus aus dem Maschinenraum (data-zustand setzt Maschinenraum.astro).
 	   Ohne Daten neutral — vorher stand hier fest "Alle Systeme funktional". */
 	.ft-status {
@@ -450,18 +463,20 @@
 	.ft-status[data-zustand="bad"] {
 		color: #ff6b6b; border-color: rgba(255, 107, 107, 0.3); background: rgba(255, 107, 107, 0.06);
 	}
-	.ft-social { display: flex; flex-wrap: wrap; gap: 8px; }
-	.ft-social a {
-		font-family: var(--pc-font-mono); font-size: 12px; text-decoration: none;
-		color: var(--pc-fg-2); padding: 7px 13px; border: 1px solid var(--pc-line-2);
-		border-radius: var(--pc-r-pill);
+	.ft-inner {
+		display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center; justify-content: space-between;
+		margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--pc-line);
 	}
-	.ft-social a:hover { border-color: var(--pc-yellow); color: var(--pc-yellow); }
-	.ft-inner { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
 	.ft-brand { color: var(--pc-fg-2); }
 	.ft-nav { display: flex; flex-wrap: wrap; gap: 20px; }
 	.ft-nav a { font-size: 13px; color: var(--pc-fg-2); text-decoration: none; }
 	.ft-nav a:hover { color: var(--pc-fg); }
+
+	@media (min-width: 960px) {
+		.ft-columns { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
+		.ft-inner, .ft-nav { flex-wrap: nowrap; white-space: nowrap; }
+		.ft-nav { gap: clamp(10px, 1.25vw, 20px); }
+	}
 }
 
 @keyframes home-blink { 50% { opacity: 0; } }
@@ -476,3 +491,5 @@
 	.home-page :is(.btn-primary, .flag-card, .article-card) { transition: none; }
 	.home-page :is(.btn-primary, .flag-card, .article-card):hover { transform: none; }
 }
+
+@keyframes blink { 50% { opacity: 0; } }

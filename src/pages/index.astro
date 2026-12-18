@@ -94,8 +94,8 @@ const careerChapters: CareerChapter[] = [
 		text: 'Vom Serverraum in den Schaltschrank und wieder zurück — und nebenher das Abitur auf dem zweiten Bildungsweg.',
 		photos: [
 			{ file: 'alexander-ohl-technik-2010-schaltschrank', width: 960, height: 720, alt: 'Alexander Ohl 2010 als Elektroniker für Automatisierungstechnik bei EST, Arbeit am Schaltschrank', caption: 'November 2010 · am Schaltschrank bei EST' },
+			{ file: 'it-schulungsraum-2012', illustration: true, width: 960, height: 720, alt: 'Illustration eines IT-Schulungsraums mit PC-Reihen und Serverschrank (2012), kein Originalfoto', caption: 'Illustration · IT-Schulungsraum mit 20 PCs, 2012' },
 		],
-		missing: 'Der IT-Schulungsraum der Jüdischen Gemeinde (2012) — ohne Personen im Bild und nur mit Zustimmung der Gemeinde.',
 		items: stationsBetween(2009, 2012),
 	},
 	{
@@ -133,7 +133,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '8 Min. Lesezeit',
 		year: '2026',
 		title: 'GEO statt SEO: Der Masterplan für Markenpräsenz in ChatGPT, Claude & Gemini',
-		desc: 'Wie KI-Suchmaschinen Kaufentscheidungen steuern und wie Marken durch Entity-SEO, strukturierte Daten und llms.txt zitiert werden.',
+		desc: 'Wie KI-Suchen Kaufentscheidungen vorbereiten und welche Rolle Entity-SEO, strukturierte Daten und llms.txt dafür spielen, ob Ihre Marke als Quelle genannt wird.',
 		url: 'https://www.pragma-code.de/blog-geo-statt-seo-masterplan-ki-sichtbarkeit'
 	},
 	{
@@ -141,7 +141,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '6 Min. Lesezeit',
 		year: '2026',
 		title: 'Agentic AI Workflows 2026: Wie KMU mit n8n Prozesse automatisieren',
-		desc: 'Der Schritt von einfachen Chatbots zu autonomen Multi-Agenten-Pipelines: Sichere Orchestrierung von Routineaufgaben im Mittelstand.',
+		desc: 'Vom einfachen Chatbot zur Pipeline mit mehreren KI-Agenten: wie Mittelständler Routineaufgaben mit n8n sicher automatisieren.',
 		url: 'https://www.pragma-code.de/blog-agentic-ai-workflows-2026'
 	},
 	{
@@ -149,7 +149,7 @@ const articles: { tag: string; time: string; year: string; title: string; desc: 
 		time: '7 Min. Lesezeit',
 		year: '2026',
 		title: 'Make or Buy 2026: Wann sich Custom Code mit Next.js & Astro lohnt',
-		desc: 'SaaS-Mietfallen vs. eigener schlanker Code: Wann sich maßgeschneiderte Frontend-Systeme bereits nach wenigen Monaten amortisieren.',
+		desc: 'SaaS-Abo oder eigener schlanker Code: woran Sie erkennen, wann sich ein maßgeschneidertes Frontend mit Next.js und Astro rechnet.',
 		url: 'https://www.pragma-code.de/blog-make-or-buy-2026-n8n-nextjs'
 	}
 ];
@@ -431,7 +431,7 @@ const personSchema = {
 				<p class="sec-lede">Von der Fregatte „Bayern“ über Systemadministration und Agenturarbeit zum selbstständigen IT-Generalisten — jede Station hat das Systemverständnis geschärft, das heute in jedes Projekt fließt.</p>
 				<CareerChapters
 					chapters={careerChapters}
-					labels={{ chapter: 'Kapitel', missing: 'Foto gesucht', enlarge: 'Foto vergrößern', close: 'Schließen' }}
+					labels={{ chapter: 'Kapitel', enlarge: 'Bild vergrößern', close: 'Schließen' }}
 				/>
 				<div class="edu reveal">
 					<div class="edu-label pc-mono">Weitere Ausbildung</div>
@@ -515,9 +515,14 @@ const personSchema = {
 
 	<!-- FOOTER -->
 	<footer class="ft" data-chat-fab-hide>
-		<div class="pc-container ft-social-row" id="pragma-code-social">
-			<a class="ft-status" href="#maschinenraum" data-mr-footer><span class="live-dot"></span><span data-mr-footer-text>Systemstatus ansehen</span></a>
-			<nav class="ft-social" aria-label="Profile">
+		<div class="pc-container ft-columns" id="pragma-code-social">
+			<div class="ft-about">
+				<p class="ft-logo pc-mono">alexander@ohl:~$</p>
+				<p class="ft-role">KI-Automatisierungs-Engineer &amp; Full-Stack-Entwickler</p>
+				<a class="ft-status" href="#maschinenraum" data-mr-footer><span class="live-dot"></span><span data-mr-footer-text>Systemstatus ansehen</span></a>
+			</div>
+			<nav class="ft-link-grid" aria-label="Profile">
+				<h3 class="ft-heading pc-mono">Profile</h3>
 				<a href="https://www.linkedin.com/in/alexander-ohl/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
 				<a href="https://www.xing.com/profile/AlexanderOhl_PragmaCode" target="_blank" rel="noopener noreferrer">Xing</a>
 				<a href="https://github.com/aohl1986-ohlcenter" target="_blank" rel="noopener noreferrer">GitHub</a>
