@@ -21,7 +21,7 @@ export const jobTitle = {
 
 export const personSameAs = [
 	'https://www.linkedin.com/in/alexander-ohl/',
-	'https://www.xing.com/profile/AlexanderOhl_PragmaCode',
+	'https://www.xing.com/profile/Alexander_Ohl059547',
 	'https://github.com/aohl1986-ohlcenter',
 	'https://me.developers.google.com/u/alexanderohl',
 	'https://www.gulp.de/gulp2/g/spezialisten/profil/alexander.ohl',

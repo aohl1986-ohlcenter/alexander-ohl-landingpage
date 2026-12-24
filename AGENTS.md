@@ -49,7 +49,7 @@ gemeinsame Profil-Daten); CV-Inhalte stammen aus dem Werdegang des Inhabers.
   KI-Automatisierung" wurde am 18.07.2026 wieder verworfen. Gilt auch für
   pragma-code.de/alexander-ohl (Title + Person-Schema referenzieren dieselbe @id; dort
   behält der Title das Emoji 👨‍💻).
-- **sameAs (14, identisch auf BEIDEN Repos):** LinkedIn, Xing (AlexanderOhl_PragmaCode),
+- **sameAs (14, identisch auf BEIDEN Repos):** LinkedIn, Xing (Alexander_Ohl059547, seit 24.12.2026; alte Adresse AlexanderOhl_PragmaCode ist 404),
   GitHub (aohl1986-ohlcenter), g.dev/alexanderohl, Gulp
   (gulp.de/gulp2/g/spezialisten/profil/alexander.ohl), Facebook (alexander.ohl1986),
   Instagram (alexander.ohl), Pinterest (de.pinterest.com/alexander_ohl_), YouTube
